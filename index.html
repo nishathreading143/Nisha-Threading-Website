@@ -21,7 +21,6 @@
     .price-list div{display:flex;justify-content:space-between;gap:18px;align-items:baseline;padding:10px 2px;border-bottom:1px dotted #d9bfc0;font-size:14px}
     .price-list div:last-child{border-bottom:0}
     .price-list strong{color:var(--rose-dark);white-space:nowrap;font-size:15px}
-    .service-photo{width:100%;aspect-ratio:16/7;border-radius:13px;margin:0 0 14px;background:linear-gradient(135deg,#f7e4e4,#fff5f2);border:1px solid var(--line);background-position:center;background-size:cover}
     .price-note{color:var(--muted);font-size:14px;margin:0}
     @media(max-width:520px){.price-category{padding:21px 18px}.price-category h3{font-size:22px}.price-list div{font-size:13px}}
     .promise{background:var(--blush)}.promise-grid{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center}.promise-art{min-height:330px;border-radius:24px;background:linear-gradient(140deg,#f4dfe0,#fff7f0);display:grid;place-items:center;border:1px solid #edd8d5}.seal{width:220px;height:220px;border:1px solid var(--gold);outline:1px solid rgba(184,148,85,.35);outline-offset:9px;border-radius:50%;display:grid;place-items:center;text-align:center;color:var(--rose-dark);font:italic 27px "Playfair Display",serif}.seal small{display:block;font:10px "DM Sans",sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-top:8px}.promise-copy h2{font:600 42px/1.15 "Playfair Display",serif;margin:12px 0 18px}.promise-copy p{font-size:14px;color:var(--muted);line-height:1.9}.promise-list{display:grid;gap:12px;margin-top:24px}.promise-list div{display:flex;align-items:center;gap:12px;font-size:13px}.check{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;background:#f1dddd;color:var(--rose-dark);font-size:12px}
@@ -46,13 +45,15 @@
         <div class="hero-note" data-en="PERSONAL CARE · THOUGHTFUL DETAIL · A WELCOMING SPACE" data-es="CUIDADO PERSONAL · DETALLES · UN ESPACIO ACOGEDOR">PERSONAL CARE · THOUGHTFUL DETAIL · A WELCOMING SPACE</div>
       </div>
       <div class="hero-art" aria-label="Decorative beauty illustration"><div class="halo">
-        <svg class="face-art" viewBox="0 0 260 300" role="im    <section class="section" id="services">
+        <svg class="face-art" viewBox="0 0 260 300" role="img" aria-label="Abstract line illustration of a face"><path d="M64 96 C60 37 104 13 151 25 C202 37 211 83 197 128 C190 153 184 188 157 219 C137 242 111 231 94 210 C73 184 65 143 64 96Z" fill="#f9eeee" stroke="#a96870" stroke-width="2"/><path d="M84 118 Q103 103 120 116 M148 116 Q169 102 184 117" fill="none" stroke="#a96870" stroke-width="2" stroke-linecap="round"/><path d="M129 120 Q119 154 134 158" fill="none" stroke="#b89455" stroke-width="2" stroke-linecap="round"/><path d="M112 181 Q137 193 160 177" fill="none" stroke="#a96870" stroke-width="2" stroke-linecap="round"/><path d="M69 86 Q34 67 45 31 M192 75 Q225 51 218 20" fill="none" stroke="#b89455" stroke-width="1.5" stroke-linecap="round"/><path d="M42 251 Q128 275 216 244" fill="none" stroke="#d5a7a7" stroke-width="1.5"/><circle cx="48" cy="31" r="4" fill="#b89455"/><circle cx="218" cy="20" r="4" fill="#b89455"/></svg>
+      </div><div class="art-caption" data-en="Your moment to glow" data-es="Tu momento para brillar">Your moment to glow</div></div>
+    </div></section>
+    <section class="section" id="services">
       <div class="section-head">
         <div class="eyebrow">Nisha's Threading · Service Menu</div>
         <h2>Our Services &amp; Prices</h2>
         <p>Thoughtful beauty care, with clear pricing. Please contact the salon to confirm availability.</p>
       </div>
-
       <div class="price-category">
         <h3>Eyebrow Threading</h3>
         <div class="price-list">
@@ -66,10 +67,8 @@
           <div><span>Neck</span><strong>$20</strong></div>
         </div>
       </div>
-
       <div class="price-category">
         <h3>Haircuts</h3>
-        <div class="service-photo hair-photo" role="img" aria-label="Haircut and styling service"></div>
         <div class="price-list">
           <div><span>Women's haircut</span><strong>Call for pricing</strong></div>
           <div><span>Hair trim</span><strong>Call for pricing</strong></div>
@@ -77,19 +76,15 @@
           <div><span>Blow-dry &amp; styling</span><strong>Call for pricing</strong></div>
         </div>
       </div>
-
       <div class="price-category">
         <h3>Eyelashes</h3>
-        <div class="service-photo lash-photo" role="img" aria-label="Eyelash extension service"></div>
         <div class="price-list">
           <div><span>Basic eyelashes</span><strong>$80</strong></div>
           <div><span>All other eyelash styles</span><strong>$120</strong></div>
         </div>
       </div>
-
       <div class="price-category">
         <h3>Permanent Eyebrows</h3>
-        <div class="service-photo brow-photo" role="img" aria-label="Permanent eyebrow enhancement service"></div>
         <div class="price-list">
           <div><span>Microblading</span><strong>$400</strong></div>
           <div><span>Powder brows</span><strong>$400</strong></div>
@@ -100,7 +95,6 @@
           <div><span>Eyebrow tattoo removal</span><strong>$100</strong></div>
         </div>
       </div>
-
       <div class="price-category">
         <h3>Waxing &amp; Facials</h3>
         <p class="price-note">Please contact the salon for service details and pricing.</p>
