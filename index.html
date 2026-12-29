@@ -15,6 +15,9 @@
     header{position:sticky;top:0;z-index:10;background:rgba(255,253,251,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(238,220,218,.8)}.nav{max-width:1160px;margin:auto;padding:15px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:flex;align-items:center;gap:12px}.monogram{width:44px;height:44px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--rose-dark);font:600 24px "Playfair Display",serif;position:relative}.monogram:after{content:"";position:absolute;inset:4px;border:1px solid #ead9bc;border-radius:50%}.brand-name{font:600 20px "Playfair Display",serif;letter-spacing:.01em}.brand-sub{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);display:block;margin-top:-2px}.navlinks{display:flex;align-items:center;gap:28px;font-size:13px;color:#66585a}.navlinks a:hover{color:var(--rose-dark)}.nav-actions{display:flex;align-items:center;gap:12px}.lang{border:1px solid var(--line);background:white;border-radius:30px;padding:8px 12px;color:var(--rose-dark);font-size:12px;cursor:pointer}.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:999px;padding:13px 22px;background:var(--rose-dark);color:white;font-size:13px;font-weight:600;letter-spacing:.02em;box-shadow:0 8px 20px rgba(158,83,97,.17);transition:.2s}.btn:hover{transform:translateY(-2px);background:#884653}.btn-outline{background:transparent;border:1px solid var(--gold);color:var(--rose-dark);box-shadow:none}.btn-outline:hover{background:#fff8f0;color:var(--rose-dark)}
     .hero{background:radial-gradient(ellipse at 78% 40%,#f4dfe0 0,transparent 42%),linear-gradient(120deg,#fff8f7 0%,#fffdfb 60%,#f8eeee 100%);overflow:hidden}.hero-inner{max-width:1160px;margin:auto;min-height:570px;padding:78px 26px 76px;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:48px}.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.25em;color:var(--gold);font-weight:700}.hero h1{font:600 clamp(46px,6vw,72px)/1.08 "Playfair Display",serif;letter-spacing:-.035em;margin:18px 0 20px;max-width:620px}.hero h1 em{font-style:normal;color:var(--rose-dark)}.hero-copy{max-width:475px;color:var(--muted);font-size:15px;line-height:1.9}.hero-buttons{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}.hero-note{margin-top:26px;color:#927d7f;font-size:11px;letter-spacing:.04em}.hero-art{min-height:390px;position:relative;display:grid;place-items:center}.halo{width:min(390px,90%);aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#f7e4e4,#fffaf6 70%);border:1px solid #ead3d0;box-shadow:var(--shadow);position:relative;display:grid;place-items:center}.halo:before,.halo:after{content:"";position:absolute;border:1px solid rgba(184,148,85,.55);border-radius:50%;inset:22px}.halo:after{inset:38px;border-color:rgba(201,120,131,.25)}.face-art{width:68%;height:78%;position:relative;z-index:1}.art-caption{position:absolute;bottom:8px;right:0;background:white;border:1px solid var(--line);padding:13px 18px;border-radius:12px;box-shadow:var(--shadow);font:italic 15px "Playfair Display",serif;color:var(--rose-dark)}
     .section{max-width:1160px;margin:auto;padding:88px 26px}.section-head{text-align:center;max-width:600px;margin:0 auto 42px}.section-head h2{font:600 clamp(32px,4vw,44px)/1.2 "Playfair Display",serif;margin:12px 0;color:var(--ink)}.section-head p{font-size:14px;color:var(--muted);margin:0}.services{background:#fff}.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.service-card{border:1px solid var(--line);border-radius:18px;padding:27px 24px;background:linear-gradient(145deg,#fff,#fffafa);transition:.25s}.service-card:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:#dfb9bc}.service-icon{width:54px;height:54px;border-radius:16px;background:var(--pink);display:grid;place-items:center;color:var(--rose-dark);margin-bottom:20px}.service-icon svg{width:29px;height:29px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.service-card h3{font:600 21px "Playfair Display",serif;margin:0 0 8px}.service-card p{font-size:13px;color:var(--muted);margin:0 0 17px;min-height:42px}.service-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:14px;color:var(--rose-dark);font-size:12px;font-weight:600}.service-foot span:last-child{color:var(--gold);font-weight:500}
+    .service-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}
+    .service-gallery img{display:block;width:100%;height:190px;object-fit:cover;border-radius:13px;border:1px solid var(--line)}
+    @media(max-width:520px){.service-gallery img{height:135px}}
     .hair-service-gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
     .hair-service-gallery img{display:block;width:100%;height:210px;object-fit:cover;border-radius:13px;border:1px solid var(--line)}
     @media(max-width:520px){.hair-service-gallery img{height:145px}}
@@ -59,6 +62,10 @@
       </div>
       <div class="price-category">
         <h3>Eyebrow Threading</h3>
+        <div class="service-gallery">
+          <img src="https://images.unsplash.com/photo-1583001809873-a128495da465?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Eyebrow shaping and threading">
+          <img src="https://images.unsplash.com/photo-1512496015851-a90fb38ba796?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Beauty brow grooming service">
+        </div>
         <div class="price-list">
           <div><span>Eyebrows threading</span><strong>$15</strong></div>
           <div><span>Upper lip</span><strong>$8</strong></div>
@@ -85,6 +92,10 @@
       </div>
       <div class="price-category">
         <h3>Eyelashes</h3>
+        <div class="service-gallery">
+          <img src="https://images.unsplash.com/photo-1583001931096-959e9a1a6223?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Eyelash extensions close-up">
+          <img src="https://images.unsplash.com/photo-1633681926022-84c23e8cb2d2?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Professional lash beauty treatment">
+        </div>
         <div class="price-list">
           <div><span>Basic eyelashes</span><strong>$80</strong></div>
           <div><span>All other eyelash styles</span><strong>$120</strong></div>
@@ -92,6 +103,10 @@
       </div>
       <div class="price-category">
         <h3>Permanent Eyebrows</h3>
+        <div class="service-gallery">
+          <img src="https://images.unsplash.com/photo-1596704017254-9b121068fb31?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Permanent eyebrow makeup">
+          <img src="https://images.unsplash.com/photo-1560869713-7d0a29430803?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Defined eyebrow beauty treatment">
+        </div>
         <div class="price-list">
           <div><span>Microblading</span><strong>$400</strong></div>
           <div><span>Powder brows</span><strong>$400</strong></div>
@@ -103,8 +118,24 @@
         </div>
       </div>
       <div class="price-category">
-        <h3>Waxing &amp; Facials</h3>
-        <p class="price-note">Please contact the salon for service details and pricing.</p>
+        <h3>Full-Body Waxing</h3>
+        <div class="service-gallery">
+          <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Professional spa waxing and skincare service">
+          <img src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Relaxing body spa treatment">
+        </div>
+        <div class="price-list">
+          <div><span>Full arms, half arms, legs, underarms, bikini, Brazilian &amp; full body</span><strong>Call for pricing</strong></div>
+        </div>
+      </div>
+      <div class="price-category">
+        <h3>Facials</h3>
+        <div class="service-gallery">
+          <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Relaxing facial treatment">
+          <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&amp;fit=crop&amp;w=1000&amp;q=85" alt="Spa facial and skincare">
+        </div>
+        <div class="price-list">
+          <div><span>Basic, deep cleansing, hydrating, anti-aging &amp; brightening facials</span><strong>Call for pricing</strong></div>
+        </div>
       </div>
     </section>
     <section class="promise" id="about"><div class="section promise-grid"><div class="promise-art"><div class="seal">A softer kind<br>of self-care<small>Nisha's Threading</small></div></div><div class="promise-copy"><div class="eyebrow" data-en="The Nisha's touch" data-es="El toque de Nisha">The Nisha's touch</div><h2 data-en="Little details.<br>Lovely difference." data-es="Pequeños detalles.<br>Una gran diferencia.">Little details.<br>Lovely difference.</h2><p data-en="Beauty care should feel personal, never rushed. Our vision is to create a welcoming studio where thoughtful service, attention to detail and a little moment for yourself come together." data-es="El cuidado de belleza debe sentirse personal, nunca apresurado. Queremos crear un estudio acogedor donde el servicio atento, los detalles y un momento para ti se unan.">Beauty care should feel personal, never rushed. Our vision is to create a welcoming studio where thoughtful service, attention to detail and a little moment for yourself come together.</p><div class="promise-list"><div><span class="check">✓</span><span data-en="A warm, welcoming experience" data-es="Una experiencia cálida y acogedora">A warm, welcoming experience</span></div><div><span class="check">✓</span><span data-en="Careful attention to the details" data-es="Atención cuidadosa a los detalles">Careful attention to the details</span></div><div><span class="check">✓</span><span data-en="A personal approach to beauty" data-es="Un enfoque personal de la belleza">A personal approach to beauty</span></div></div></div></div></section>
