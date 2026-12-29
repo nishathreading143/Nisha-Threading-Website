@@ -22,6 +22,80 @@
 @media(max-width:760px){:root{--header:70px}.container{width:calc(100% - 36px)}.header-inner{gap:10px}.brand{gap:9px}.brand-mark{width:38px;height:38px}.brand-mark i{font-size:27px}.brand-mark b{width:24px;left:7px;bottom:8px}.brand-name{font-size:22px}.brand-sub{font-size:8px;letter-spacing:.12em}.desktop-nav,.header-book{display:none}.header-actions{gap:7px}.language,.mobile-menu-btn{min-height:40px;padding:8px 10px}.mobile-menu-btn{display:grid;place-items:center}.mobile-nav:not([hidden]){display:grid;gap:0;padding:0 18px 14px;border-top:1px solid var(--line);background:var(--cream)}.mobile-nav a{padding:13px 0;border-bottom:1px solid var(--line);font-size:14px;font-weight:600}.hero{background:linear-gradient(165deg,#fffdfb 0%,#fffdfb 42%,#fcecf0 100%)}.hero-inner{display:flex;flex-direction:column;align-items:stretch;gap:30px;padding:44px 0 32px;min-height:0}.hero h1{font-size:clamp(56px,11vw,78px);margin:16px 0 20px;line-height:.9}.hero p{font-size:15px}.hero-buttons{margin-top:25px;gap:9px}.hero-buttons .button{flex:1;min-width:128px;padding-inline:14px}.hero-note{margin-top:19px;font-size:11px}.logo-stage{width:min(100%,400px);align-self:center;aspect-ratio:1.16}.logo-lockup{width:78%;aspect-ratio:auto}.crest{width:58%;margin-bottom:12px}.crest-letter{font-size:clamp(90px,29vw,154px)}.logo-wordmark{font-size:clamp(29px,8vw,43px)}.logo-detail{font-size:9px;margin-top:9px}.logo-stage:before{inset:12px}.logo-stage:after{inset:19px}.corner.tl{top:8px;left:8px}.corner.br{bottom:8px;right:8px}.menu-section{padding:56px 0}.section-intro{display:block;margin-bottom:25px}.section-intro h2{font-size:53px}.section-intro p{margin-top:15px}.category-nav{padding:8px 0;margin-bottom:18px}.category-inner{display:flex;overflow-x:auto;gap:7px;scrollbar-width:thin;scroll-snap-type:x proximity;padding-bottom:4px}.category-link{flex-shrink:0;min-width:88px;padding:9px 12px;scroll-snap-align:start;min-height:58px;white-space:nowrap;flex-direction:column;font-size:11px}.category-link .icon{width:22px;height:22px}.service-panel,.service-panel:nth-child(even){display:flex;flex-direction:column;margin-bottom:18px;min-height:0}.service-visual{height:210px;min-height:0}.photo-detail{bottom:12px;right:12px;border-width:4px;height:46%;min-height:0;width:38%}.service-content{padding:24px 20px 22px}.service-icon{width:40px;height:40px}.service-title{gap:10px}.service-title h3{font-size:35px}.service-description{margin:10px 0 18px}.price-list li{font-size:14px;padding:12px 0;gap:12px}.price-list strong{font-size:15px}.about{padding:49px 0}.about-inner{grid-template-columns:1fr;gap:30px}.about-copy h2{font-size:51px}.about-card{padding:34px 20px}.booking{padding:57px 0}.footer-main{flex-direction:column;gap:24px}.footer-links{gap:16px}.footer-bottom{margin-top:24px}}
 @media(max-width:360px){.container{width:calc(100% - 28px)}.brand-name{font-size:20px}.brand-sub{letter-spacing:.08em}.header-inner{gap:6px}.language,.mobile-menu-btn{padding:7px}.header-actions{gap:5px}.service-content{padding-inline:15px}.service-title h3{font-size:31px}.hero h1{font-size:54px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+/* Optional, self-contained Golden Thread mini-game */
+.nt-game-teaser{padding:30px 0 36px;background:var(--cream);border-top:1px solid var(--line)}
+.nt-game-invite{display:flex;align-items:center;justify-content:space-between;gap:26px;padding:24px 30px;border:1px solid #e6d5d9;border-radius:8px;background:linear-gradient(112deg,#fffdfb 12%,#fceef0 100%)}
+.nt-game-invite-main{display:flex;align-items:center;gap:21px;min-width:0}
+.nt-game-emblem{width:66px;height:66px;display:grid;place-items:center;flex:none;border-radius:50%;border:1px solid var(--gold-soft);background:#fffaf9;color:var(--gold);position:relative}
+.nt-game-emblem::before{content:"";position:absolute;inset:5px;border:1px solid #ebd9c9;border-radius:50%}
+.nt-game-emblem svg{width:40px;height:40px}
+.nt-game-invite h2{font:600 34px/.98 var(--display);letter-spacing:-.02em;margin:4px 0 5px}
+.nt-game-invite p{font-size:13px;color:var(--muted);line-height:1.5}
+.nt-game-invite .nt-game-kicker,.nt-game-kicker{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:#866032}
+.nt-game-action{border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:#fff;padding:11px 20px;min-height:45px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;transition:background .15s,border-color .15s}
+.nt-game-action:hover:not(:disabled){background:#6e4b55;border-color:#6e4b55}
+.nt-game-action:disabled{background:#d9d0d0;border-color:#d9d0d0;color:#675b5d;cursor:not-allowed}
+.nt-game-secondary{border:1px solid #d8c2c7;background:#fffaf9;color:#66434c;border-radius:4px;min-height:45px;padding:10px 15px;cursor:pointer;font-size:13px;font-weight:600}
+.nt-game-secondary:hover:not(:disabled){background:#fbecef}
+.nt-game-secondary:disabled{opacity:.55;cursor:not-allowed}
+body.nt-game-open{overflow:hidden}
+.nt-game-dialog{border:1px solid #d6b687;border-radius:14px;padding:0;max-width:min(calc(100% - 28px),650px);width:650px;max-height:calc(100% - 28px);max-height:calc(100dvh - 28px);color:var(--ink);background:var(--cream);box-shadow:0 25px 100px #32202538;overflow:auto;overscroll-behavior:contain}
+.nt-game-dialog:not([open]){display:none}
+.nt-game-dialog::backdrop{background:rgba(38,25,31,.58);backdrop-filter:blur(3px)}
+.nt-game-shell{padding:26px 30px 25px;position:relative}
+.nt-game-close{position:absolute;right:15px;top:15px;width:44px;height:44px;color:var(--ink);border:1px solid #eadde0;background:#fff;border-radius:50%;display:grid;place-items:center;cursor:pointer;font:400 25px/1 var(--sans)}
+.nt-game-close:hover{background:#fbecef}
+.nt-game-title{font:600 43px/.98 var(--display);letter-spacing:-.03em;margin:4px 48px 8px 0}
+.nt-game-lead{color:var(--muted);font-size:14px;line-height:1.5;max-width:470px}
+.nt-game-round-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0 11px;border-bottom:1px solid #eadde0;margin-bottom:17px}
+.nt-game-round-head strong{font:600 23px/1.1 var(--display)}
+.nt-game-round-meta{display:flex;flex-direction:column;gap:4px}
+.nt-game-stages{display:flex;gap:5px;align-items:center}
+.nt-game-stage{width:20px;height:4px;border-radius:4px;background:#e7d9dd}
+.nt-game-stage.is-active{background:#a97e4b}
+.nt-game-stage.is-complete{background:#a97e4b}
+.nt-game-precision{border-radius:40px;background:#f7e7e9;border:1px solid #ecd7da;padding:7px 13px;text-align:center;font-size:12px;line-height:1.2;white-space:nowrap;font-weight:600;color:#694550}
+.nt-game-precision b{font-size:16px;color:#3a2b31;display:block;font-variant-numeric:tabular-nums}
+.nt-game-boards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.nt-game-board-card{padding:12px;border:1px solid #eadde0;border-radius:10px;background:#fff}
+.nt-game-board-card.is-player{background:#fff9f9;border-color:#e5c7ce}
+.nt-game-board-label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11px;letter-spacing:.075em;text-transform:uppercase;font-weight:700;color:#775846;margin:0 0 10px}
+.nt-game-board-label span+span{font-size:10px;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}
+.nt-game-grid{position:relative;display:grid;grid-template-columns:repeat(var(--nt-cols),minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));width:100%;height:180px;border-radius:8px;overflow:hidden;background:linear-gradient(180deg,#fffdfb,#fdf6f7);border:1px solid #efe3e4;isolation:isolate}
+.nt-game-grid::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0,transparent calc(20% - 1px),#f1e7e8 calc(20% - 1px),#f1e7e8 20%);pointer-events:none;z-index:0}
+.nt-game-thread{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.nt-game-dot{padding:0;border:0;background:transparent;display:grid;place-items:center;min-width:0;min-height:0;position:relative;z-index:2;border-radius:5px}
+button.nt-game-dot{cursor:pointer;touch-action:manipulation}
+.nt-game-dot::after{content:"";width:7px;height:7px;border:1px solid #d7c4c6;border-radius:50%;background:#fff;transition:transform .14s,background .14s,box-shadow .14s}
+.nt-game-dot.is-selected::after{width:15px;height:15px;background:#b78b50;border:2px solid #fff8eb;box-shadow:0 0 0 2px #b78b50,0 0 13px #bd8a4c70}
+button.nt-game-dot:hover:not(:disabled):not(.is-selected)::after{background:#d8b1bc;border-color:#a97585;transform:scale(1.4)}
+button.nt-game-dot:focus-visible{outline:2px solid #916237;outline-offset:-3px;background:#f8dfe5a6;z-index:3}
+.nt-game-dot.is-miss::after{background:#ce7387;box-shadow:0 0 0 3px #9a4b64,0 0 0 6px #efd4db;border-color:#fff}
+.nt-game-dot.is-correct::after{background:#658b6b;box-shadow:0 0 0 2px #658b6b;border-color:#fff}
+.nt-game-dot:disabled{cursor:default}
+.nt-game-board-foot{font-size:11px;color:var(--muted);margin-top:8px;text-align:center;min-height:19px}
+.nt-game-feedback{min-height:46px;margin-top:13px;padding:9px 12px;background:#f8edef;border-left:3px solid #c9a16c;color:#674b56;font-size:13px;line-height:1.5;display:flex;align-items:center;border-radius:2px 5px 5px 2px}
+.nt-game-feedback.is-win{border-color:#658b6b;background:#edf4ed;color:#355e42}
+.nt-game-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}
+.nt-game-controls .nt-game-action{min-width:150px}
+.nt-game-done{padding:10px 0 5px;text-align:center}
+.nt-game-done[hidden],.nt-game-play[hidden]{display:none}
+.nt-game-award{display:grid;place-items:center;margin:6px auto 16px;width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,#fffaf6 50%,#f7e5e8 51%,#fffaf6 74%);border:1px solid var(--gold-soft);color:#9b713a;font:600 56px/.9 var(--display)}
+.nt-game-done h3{font:600 39px/.99 var(--display);margin-bottom:10px}
+.nt-game-done p{max-width:450px;margin:0 auto;color:var(--muted);font-size:14px}
+.nt-game-final-score{display:flex;justify-content:center;gap:16px;margin:21px auto 23px}
+.nt-game-result-box{min-width:120px;border:1px solid #ecdadd;padding:12px 15px;border-radius:8px;background:#fff9f8;font-size:11px;color:#74515c}
+.nt-game-result-box b{display:block;font:600 32px/.95 var(--display);color:var(--ink);margin-bottom:5px}
+.nt-game-finish-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.nt-game-done-note{margin-top:16px!important;font-size:11px!important}
+@media(max-width:760px){.nt-game-teaser{padding:20px 0 24px}.nt-game-invite{padding:20px;gap:14px}.nt-game-emblem{width:55px;height:55px}.nt-game-emblem svg{width:32px;height:32px}.nt-game-invite h2{font-size:30px}.nt-game-invite-main{gap:14px}}
+@media(max-width:520px){.nt-game-invite{align-items:flex-start;flex-wrap:wrap}.nt-game-invite .nt-game-action{width:100%}.nt-game-invite p{font-size:12px}.nt-game-shell{padding:20px 15px}.nt-game-title{font-size:37px}.nt-game-lead{font-size:13px;padding-right:4px}.nt-game-round-head{padding-top:12px;margin-bottom:10px}.nt-game-boards{grid-template-columns:1fr;gap:10px}.nt-game-board-card{padding:9px 11px}.nt-game-board-label{margin-bottom:5px}.nt-game-grid{max-width:310px;margin:0 auto;height:108px}.nt-game-board-card.is-player .nt-game-grid{height:176px}.nt-game-board-foot{margin-top:4px;min-height:14px}.nt-game-feedback{margin-top:9px;min-height:42px;font-size:12px}.nt-game-controls{margin-top:11px}.nt-game-controls .nt-game-action{min-width:0;flex:1}.nt-game-close{top:10px;right:10px}.nt-game-round-meta strong{font-size:21px}.nt-game-invite h2{font-size:29px}}
+@media(max-width:350px){.nt-game-dialog{max-width:calc(100% - 12px);max-height:calc(100dvh - 12px)}.nt-game-shell{padding:17px 10px}.nt-game-title{font-size:33px}.nt-game-board-card{padding:7px}.nt-game-invite{padding:16px}}
+@media(prefers-reduced-motion:reduce){.nt-game-action,.nt-game-dot::after{transition:none}}
+.nt-game-hero-link{display:inline-flex;align-items:center;gap:7px;padding:9px 0 3px;border:0;background:none;color:#866032;font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.nt-game-hero-link:hover{color:#62414c}
+@media(max-width:520px){.nt-game-board-card.is-player .nt-game-grid{height:210px}}
+
 </style>
 </head>
 <body>
@@ -31,7 +105,7 @@
 <div class="header-actions"><button id="language" type="button" class="language" aria-label="Switch to Spanish">ES</button><a class="button header-book" href="#contact"><span data-en="Get in touch" data-es="Contáctanos">Get in touch</span></a><button class="mobile-menu-btn" type="button" id="menu-button" aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav"><span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span></button></div></div>
 <nav class="mobile-nav" id="mobile-nav" hidden aria-label="Mobile navigation"><a href="#service-menu"><span data-en="Services &amp; prices" data-es="Servicios y precios">Services &amp; prices</span></a><a href="#about"><span data-en="Our approach" data-es="Nosotros">Our approach</span></a><a href="#contact"><span data-en="Contact" data-es="Contacto">Contact</span></a></nav></header>
 <main id="main">
-<section class="hero" id="home"><div class="container hero-inner"><div><span class="kicker" data-en="Threading &amp; beauty studio" data-es="Estudio de hilo y belleza">Threading &amp; beauty studio</span><h1><span data-en="Beauty," data-es="Belleza,">Beauty,</span> <em data-en="with intention." data-es="con intención.">with intention.</em></h1><p data-en="A welcoming space for beautiful brows, lashes, hair and skin. Thoughtful care, personal attention and a little time just for you." data-es="Un espacio acogedor para lucir cejas, pestañas, cabello y piel hermosos. Cuidado personal, atención y un momento solo para ti.">A welcoming space for beautiful brows, lashes, hair and skin. Thoughtful care, personal attention and a little time just for you.</p><div class="hero-buttons"><a class="button" href="#service-menu"><span data-en="Explore services" data-es="Ver servicios">Explore services</span> <span aria-hidden="true">↗</span></a><a class="button light" href="#about"><span data-en="Our approach" data-es="Nosotros">Our approach</span></a></div><div class="hero-note" data-en="A personal touch in every detail." data-es="Un toque personal en cada detalle.">A personal touch in every detail.</div></div>
+<section class="hero" id="home"><div class="container hero-inner"><div><span class="kicker" data-en="Threading &amp; beauty studio" data-es="Estudio de hilo y belleza">Threading &amp; beauty studio</span><h1><span data-en="Beauty," data-es="Belleza,">Beauty,</span> <em data-en="with intention." data-es="con intención.">with intention.</em></h1><p data-en="A welcoming space for beautiful brows, lashes, hair and skin. Thoughtful care, personal attention and a little time just for you." data-es="Un espacio acogedor para lucir cejas, pestañas, cabello y piel hermosos. Cuidado personal, atención y un momento solo para ti.">A welcoming space for beautiful brows, lashes, hair and skin. Thoughtful care, personal attention and a little time just for you.</p><div class="hero-buttons"><a class="button" href="#service-menu"><span data-en="Explore services" data-es="Ver servicios">Explore services</span> <span aria-hidden="true">↗</span></a><a class="button light" href="#about"><span data-en="Our approach" data-es="Nosotros">Our approach</span></a></div><div class="hero-note" data-en="A personal touch in every detail." data-es="Un toque personal en cada detalle.">A personal touch in every detail.</div><button type="button" class="nt-game-hero-link" id="nt-game-hero-launch" aria-haspopup="dialog"><span data-en="Try our mini puzzle" data-es="Prueba nuestro minijuego">Try our mini puzzle</span><span aria-hidden="true">✦</span></button></div>
 <div class="logo-stage" role="img" aria-label="Nisha's Threading monogram: an elegant N with a delicate gold thread"><i class="corner tl"></i><i class="corner br"></i><div class="logo-lockup"><div class="crest"><span class="crest-letter">N</span><span class="crest-spark" aria-hidden="true">✦</span></div><div class="logo-wordmark">Nisha's Threading</div><div class="logo-detail" data-en="Beauty Studio" data-es="Estudio de belleza">Beauty Studio</div></div></div></div></section>
 <section id="service-menu" class="menu-section"><div class="container section-intro"><div><span class="kicker" data-en="The service menu" data-es="Menú de servicios">The service menu</span><h2 data-en="Services &amp; prices" data-es="Servicios y precios">Services &amp; prices</h2></div><p data-en="Choose a service to explore its full price list. Please contact the salon to confirm availability." data-es="Elige un servicio para consultar la lista completa de precios. Contacta al salón para confirmar disponibilidad.">Choose a service to explore its full price list. Please contact the salon to confirm availability.</p></div>
 <nav class="category-nav" aria-label="Service categories"><div class="container category-inner"><a class="category-link" href="#threading"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M2 13Q12 3 22 13M3 15Q12 23 21 15'/><path d='M7 11.5L8 8M12 9V5M17 11.5L16 8'/></svg><span data-en="Threading" data-es="Hilo">Threading</span></a><a class="category-link" href="#hair"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx='6' cy='6' r='3'/><circle cx='6' cy='18' r='3'/><path d='M8.2 8.2 22 22M8.2 15.8 22 2M14 10l2 2'/></svg><span data-en="Hair" data-es="Cabello">Hair</span></a><a class="category-link" href="#lashes"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M2 9Q12 21 22 9M5 12l-2 4M9 15l-1 5M15 15l1 5M19 12l2 4'/></svg><span data-en="Lashes" data-es="Pestañas">Lashes</span></a><a class="category-link" href="#permanent"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M2 15Q12 3 22 13Q12 9 2 17Z'/><path d='M5 14l3-5M9 12l3-5M13 11l3-4M17 11l2-2'/></svg><span data-en="Permanent brows" data-es="Cejas permanentes">Permanent brows</span></a><a class="category-link" href="#waxing"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M12 2C10 7 5 11 5 15a7 7 0 0 0 14 0c0-4-5-8-7-13Z'/><path d='M9 16q1 3 4 3'/></svg><span data-en="Waxing" data-es="Cera">Waxing</span></a><a class="category-link" href="#facials"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M12 21C5 19 2 13 3 7q7 0 9 7 2-7 9-7c1 6-2 12-9 14Z'/><path d='M12 14Q8 9 12 2q4 7 0 12Z'/></svg><span data-en="Facials" data-es="Faciales">Facials</span></a></div></nav>
@@ -75,7 +149,7 @@
   <div class="service-content">
     <div class="service-title"><span class="service-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M2 15Q12 3 22 13Q12 9 2 17Z'/><path d='M5 14l3-5M9 12l3-5M13 11l3-4M17 11l2-2'/></svg></span><h3 id="permanent-title" data-en="Permanent Eyebrows" data-es="Cejas permanentes">Permanent Eyebrows</h3></div>
     <p class="service-description" data-en="Long-lasting brow definition in a range of techniques." data-es="Definición duradera con diferentes técnicas.">Long-lasting brow definition in a range of techniques.</p>
-    <ul class="price-list"><li><span data-en="Microblading" data-es="Microblading">Microblading</span><strong>$400</strong></li><li><span data-en="Powder brows" data-es="Cejas efecto polvo">Powder brows</span><strong>$400</strong></li><li><span data-en="Ombre brows" data-es="Cejas ombré">Ombre brows</span><strong>$400</strong></li><li><span data-en="Combination brows" data-es="Cejas combinadas">Combination brows</span><strong>$400</strong></li><li><span data-en="Nano brows" data-es="Nano brows">Nano brows</span><strong>$400</strong></li><li><span data-en="Permanent eyebrow tattoo" data-es="Tatuaje de cejas permanente">Permanent eyebrow tattoo</span><strong>$400</strong></li><li><span data-en="Eyebrow tattoo removal" data-es="Eliminación de tatuaje de cejas">Eyebrow tattoo removal</span><strong>$100</strong></li></ul>
+    <ul class="price-list"><li><span data-en="Microblading" data-es="Microblading">Microblading</span><strong>$400</strong></li><li><span data-en="Powder brows" data-es="Cejas efecto polvo">Powder brows</span><strong>$400</strong></li><li><span data-en="Ombre brows" data-es="Cejas ombré">Ombre brows</span><strong>$400</strong></li><li><span data-en="Combination brows" data-es="Cejas combinadas">Combination brows</span><strong>$400</strong></li><li><span data-en="Nano brows" data-es="Nano brows">Nano brows</span><strong>$400</strong></li><li><span data-en="Permanent eyebrow tattoo" data-es="Tatuaje de cejas permanente">Permanent eyebrow tattoo</span><strong>$400</strong></li><li><span data-en="Color Corrections" data-es="Correcciones de color">Color Corrections</span><strong>$400</strong></li><li><span data-en="Eyebrow tattoo removal" data-es="Eliminación de tatuaje de cejas">Eyebrow tattoo removal</span><strong>$100</strong></li></ul>
     <a class="back" href="#service-menu"><span data-en="Back to services" data-es="Volver a servicios">Back to services</span> <span aria-hidden="true">↑</span></a>
   </div>
 </article>
@@ -102,7 +176,67 @@
   </div>
 </article></div></section>
 <section id="about" class="about"><div class="container about-inner"><div class="about-copy"><span class="kicker" data-en="Our approach" data-es="Nuestro enfoque">Our approach</span><h2 data-en="Little details. Lovely difference." data-es="Pequeños detalles. Una gran diferencia.">Little details. Lovely difference.</h2><p data-en="Beauty care should feel personal, never rushed. At Nisha's Threading, thoughtful service and a welcoming atmosphere come together." data-es="El cuidado de belleza debe ser personal, nunca apresurado. En Nisha's Threading, se unen la atención y un ambiente acogedor.">Beauty care should feel personal, never rushed. At Nisha's Threading, thoughtful service and a welcoming atmosphere come together.</p><ul class="about-values"><li data-en="A warm, welcoming experience" data-es="Una experiencia cálida y acogedora">A warm, welcoming experience</li><li data-en="Careful attention to the details" data-es="Atención cuidadosa a los detalles">Careful attention to the details</li><li data-en="A personal approach to beauty" data-es="Un enfoque personal de la belleza">A personal approach to beauty</li></ul></div><div class="about-card"><span class="brand-mark" aria-hidden="true"><i>N</i><b></b></span><p data-en="A softer kind of self-care." data-es="Una forma más suave de cuidarte.">A softer kind of self-care.</p><span class="kicker">Nisha's Threading</span></div></div></section>
-<section class="booking" id="contact"><div class="container"><span class="kicker" data-en="Appointments" data-es="Citas">Appointments</span><h2 data-en="Your next little ritual starts here." data-es="Tu próximo ritual empieza aquí.">Your next little ritual starts here.</h2><p data-en="Online appointment booking is coming soon. Check back as we finish setting up the salon's schedule and contact details." data-es="Las citas en línea estarán disponibles pronto. Vuelve pronto mientras terminamos de configurar el horario y los datos de contacto.">Online appointment booking is coming soon. Check back as we finish setting up the salon's schedule and contact details.</p><a class="button" href="#service-menu"><span data-en="Browse services" data-es="Ver servicios">Browse services</span> <span aria-hidden="true">↗</span></a></div></section></main>
+<section class="booking" id="contact"><div class="container"><span class="kicker" data-en="Appointments" data-es="Citas">Appointments</span><h2 data-en="Your next little ritual starts here." data-es="Tu próximo ritual empieza aquí.">Your next little ritual starts here.</h2><p data-en="Online appointment booking is coming soon. Check back as we finish setting up the salon's schedule and contact details." data-es="Las citas en línea estarán disponibles pronto. Vuelve pronto mientras terminamos de configurar el horario y los datos de contacto.">Online appointment booking is coming soon. Check back as we finish setting up the salon's schedule and contact details.</p><a class="button" href="#service-menu"><span data-en="Browse services" data-es="Ver servicios">Browse services</span> <span aria-hidden="true">↗</span></a></div></section>
+<section class="nt-game-teaser" id="golden-thread" aria-labelledby="nt-game-invite-title">
+  <div class="container nt-game-invite">
+    <div class="nt-game-invite-main">
+      <div class="nt-game-emblem" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 26Q14 12 22 23M26 23Q34 12 42 26M6 29Q15 23 22 26M26 26Q33 23 42 29"/><path d="M24 5V13M20 9H28M24 35V42M21 38.5H27"/><circle cx="7" cy="26" r="1.5" fill="currentColor"/><circle cx="41" cy="26" r="1.5" fill="currentColor"/></svg></div>
+      <div>
+        <span class="nt-game-kicker" data-en="A little beauty break" data-es="Un pequeño descanso de belleza">A little beauty break</span>
+        <h2 id="nt-game-invite-title" data-en="Golden Thread" data-es="Hilo Dorado">Golden Thread</h2>
+        <p data-en="Can you create perfectly balanced brows? Try our quick, three-round styling puzzle." data-es="¿Puedes crear cejas perfectamente simétricas? Prueba nuestro rompecabezas de tres rondas.">Can you create perfectly balanced brows? Try our quick, three-round styling puzzle.</p>
+      </div>
+    </div>
+    <button class="nt-game-action" id="nt-game-launch" type="button" aria-haspopup="dialog"><span data-en="Play the game" data-es="Jugar">Play the game</span><span aria-hidden="true">✦</span></button>
+  </div>
+</section>
+<dialog class="nt-game-dialog" id="nt-game-dialog" aria-labelledby="nt-game-heading" aria-describedby="nt-game-intro">
+  <div class="nt-game-shell">
+    <button class="nt-game-close" type="button" id="nt-game-close" aria-label="Close game" autofocus>×</button>
+    <span class="nt-game-kicker" data-en="Nisha’s little beauty arcade" data-es="Mini arcade de belleza de Nisha">Nisha’s little beauty arcade</span>
+    <h2 class="nt-game-title" id="nt-game-heading" data-en="Golden Thread" data-es="Hilo Dorado">Golden Thread</h2>
+    <p class="nt-game-lead" id="nt-game-intro" data-en="Mirror the styled brow. Tap one point in each column, then check your symmetry. Each correct point on your first check earns a precision point." data-es="Refleja la ceja de referencia. Toca un punto por columna y comprueba la simetría. Cada punto correcto en el primer intento suma un punto de precisión.">Mirror the styled brow. Tap one point in each column, then check your symmetry. Each correct point on your first check earns a precision point.</p>
+    <div class="nt-game-play" id="nt-game-play">
+      <div class="nt-game-round-head">
+        <div class="nt-game-round-meta"><div class="nt-game-stages" id="nt-game-stages" aria-hidden="true"><i class="nt-game-stage"></i><i class="nt-game-stage"></i><i class="nt-game-stage"></i></div><strong id="nt-game-round"></strong></div>
+        <div class="nt-game-precision"><b id="nt-game-score">0 / 15</b><span data-en="Precision points" data-es="Puntos de precisión">Precision points</span></div>
+      </div>
+      <div class="nt-game-boards">
+        <div class="nt-game-board-card">
+          <div class="nt-game-board-label"><span data-en="Styled brow" data-es="Ceja de referencia">Styled brow</span><span data-en="Left" data-es="Izquierda">Left</span></div>
+          <div class="nt-game-grid" id="nt-game-reference" role="img"></div>
+          <p class="nt-game-board-foot" data-en="Use this shape as your guide." data-es="Usa esta forma como guía.">Use this shape as your guide.</p>
+        </div>
+        <div class="nt-game-board-card is-player">
+          <div class="nt-game-board-label"><span data-en="Your brow" data-es="Tu ceja">Your brow</span><span data-en="Right" data-es="Derecha">Right</span></div>
+          <div class="nt-game-grid" id="nt-game-board" role="group" aria-label="Your brow points"></div>
+          <p class="nt-game-board-foot" id="nt-game-progress"></p>
+        </div>
+      </div>
+      <div class="nt-game-feedback" id="nt-game-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+      <div class="nt-game-controls">
+        <button class="nt-game-secondary" id="nt-game-clear" type="button"><span data-en="Clear" data-es="Borrar">Clear</span></button>
+        <button class="nt-game-action" id="nt-game-check" type="button" disabled>Check symmetry</button>
+      </div>
+    </div>
+    <div class="nt-game-done" id="nt-game-done" hidden>
+      <div class="nt-game-award" aria-hidden="true">✦</div>
+      <h3 id="nt-game-result-title" tabindex="-1"></h3>
+      <p id="nt-game-result-copy"></p>
+      <div class="nt-game-final-score">
+        <div class="nt-game-result-box"><b id="nt-game-final-score">0/15</b><span data-en="Your precision" data-es="Tu precisión">Your precision</span></div>
+        <div class="nt-game-result-box"><b id="nt-game-best">0/15</b><span data-en="Personal best" data-es="Tu récord">Personal best</span></div>
+      </div>
+      <div class="nt-game-finish-actions">
+        <button class="nt-game-action" id="nt-game-replay" type="button"><span data-en="Play again" data-es="Jugar de nuevo">Play again</span> <span aria-hidden="true">↻</span></button>
+        <button class="nt-game-secondary" id="nt-game-return" type="button"><span data-en="Back to the salon" data-es="Volver al salón">Back to the salon</span></button>
+      </div>
+      <p class="nt-game-done-note" data-en="Your personal best stays on this device. No sign-up required." data-es="Tu récord se guarda en este dispositivo. No necesitas registrarte.">Your personal best stays on this device. No sign-up required.</p>
+    </div>
+  </div>
+</dialog>
+
+</main>
 <footer><div class="container"><div class="footer-main"><div><a class="brand" href="#home" aria-label="Nisha's Threading"><span class="brand-mark" aria-hidden="true"><i>N</i><b></b></span><span class="brand-name">Nisha's Threading</span></a><p data-en="Threading, beauty and a moment to yourself." data-es="Depilación con hilo, belleza y un momento para ti.">Threading, beauty and a moment to yourself.</p></div><nav class="footer-links" aria-label="Footer navigation"><a href="#home"><span data-en="Home" data-es="Inicio">Home</span></a><a href="#service-menu"><span data-en="Services &amp; prices" data-es="Servicios y precios">Services &amp; prices</span></a><a href="#about"><span data-en="Our approach" data-es="Nosotros">Our approach</span></a><a href="#contact"><span data-en="Contact" data-es="Contacto">Contact</span></a></nav></div><div class="footer-bottom">© <span id="year"></span> Nisha's Threading. <span data-en="All rights reserved." data-es="Todos los derechos reservados.">All rights reserved.</span> <span data-en="Service imagery is illustrative." data-es="Las imágenes de los servicios son ilustrativas.">Service imagery is illustrative.</span></div></div></footer>
 <script>
 const langButton=document.getElementById('language'), menuButton=document.getElementById('menu-button'), mobileNav=document.getElementById('mobile-nav');
@@ -117,5 +251,192 @@ langButton.addEventListener('click',()=>setLanguage(language==='en'?'es':'en'));
 document.querySelectorAll('.photo img').forEach(img=>{const fail=()=>img.classList.add('failed');img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail()});
 const categoryLinks=[...document.querySelectorAll('.category-link')];
 if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){categoryLinks.forEach(a=>{const current=a.hash==='#'+entry.target.id;a.classList.toggle('active',current);if(current)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}})},{rootMargin:'-170px 0px -50% 0px'});document.querySelectorAll('.service-panel').forEach(el=>observer.observe(el))}
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const dialog = $('nt-game-dialog'), launch = $('nt-game-launch'), heroLaunch = $('nt-game-hero-launch');
+  if (!dialog || !launch || !heroLaunch) return;
+  const ref = $('nt-game-reference'), board = $('nt-game-board'), play = $('nt-game-play'), done = $('nt-game-done');
+  const check = $('nt-game-check'), clear = $('nt-game-clear'), feedback = $('nt-game-feedback');
+  const close = $('nt-game-close'), replay = $('nt-game-replay'), leave = $('nt-game-return');
+  const roundLabel = $('nt-game-round'), progress = $('nt-game-progress'), scoreEl = $('nt-game-score');
+  const stageDots = [...$('nt-game-stages').children];
+  const TOTAL = 15, ROWS = 5, KEY = 'nisha-golden-thread-best-v1';
+  const patterns = [
+    [[4,1,0,2],[3,0,1,3],[4,1,2,3],[3,1,0,2]],
+    [[4,2,0,1,3],[3,1,0,2,3],[4,1,0,1,2],[3,0,1,2,4]],
+    [[4,2,1,0,1,3],[4,1,0,1,2,3],[3,1,0,2,2,4],[4,2,0,1,1,3]]
+  ];
+  const copy = {
+    en:{
+      stages:['Soft arch','Defined arch','Signature lift'], round:(i,n)=>'Round '+i+' of '+n, score:'Precision points',
+      progress:(n,m)=>n+' of '+m+' points placed', ready:'Beautiful. Check your symmetry when you’re ready.',
+      guide:'Tap one point in every column. Match the mirror image, not an identical copy.',
+      adjust:'Point moved. Check symmetry again.', cleared:'Start fresh: choose one point in each column.',
+      miss:(n,m)=>n+' of '+m+' aligned. Adjust the rose-colored points, then try again.',
+      win:'Perfect symmetry! Your golden threads are aligned.', next:'Next shape', finish:'Finish', check:'Check symmetry',
+      close:'Close game', your:'Your brow points. Arrow keys move between points; Space or Enter selects.',
+      dot:(c,r,state)=>'Column '+c+', row '+r+(state?', '+state:''),
+      selected:'selected', wrong:'needs adjustment', correct:'aligned',
+      ref:(a)=>'Left styled brow. From left to right, point heights (row 1 is top): '+a.join(', ')+'. Mirror their order in the right brow.',
+      perfectTitle:'A golden touch!', completeTitle:'Beautifully balanced!',
+      perfectCopy:'You mirrored every shape on the first check. A perfect 15-point finish.',
+      completeCopy:'Three brows styled, three shapes balanced. Replay to improve your first-check precision.',
+      best:'Personal best', feedbackScore:(n)=>n+' first-check precision points.'
+    },
+    es:{
+      stages:['Arco suave','Arco definido','Elevación distintiva'], round:(i,n)=>'Ronda '+i+' de '+n, score:'Puntos de precisión',
+      progress:(n,m)=>n+' de '+m+' puntos colocados', ready:'¡Muy bien! Comprueba la simetría cuando estés lista.',
+      guide:'Toca un punto en cada columna. Crea el reflejo de la forma, no una copia idéntica.',
+      adjust:'Punto ajustado. Comprueba la simetría otra vez.', cleared:'Empieza de nuevo: elige un punto en cada columna.',
+      miss:(n,m)=>n+' de '+m+' alineados. Ajusta los puntos rosados y vuelve a intentar.',
+      win:'¡Simetría perfecta! Tus hilos dorados están alineados.', next:'Siguiente forma', finish:'Terminar', check:'Comprobar simetría',
+      close:'Cerrar juego', your:'Puntos de tu ceja. Usa las flechas para moverte y Espacio o Intro para elegir.',
+      dot:(c,r,state)=>'Columna '+c+', fila '+r+(state?', '+state:''),
+      selected:'seleccionado', wrong:'necesita ajuste', correct:'alineado',
+      ref:(a)=>'Ceja izquierda de referencia. De izquierda a derecha, alturas (fila 1 es arriba): '+a.join(', ')+'. Refleja el orden en la ceja derecha.',
+      perfectTitle:'¡Un toque dorado!', completeTitle:'¡Simetría preciosa!',
+      perfectCopy:'Reflejaste todas las formas en el primer intento. Una puntuación perfecta de 15.',
+      completeCopy:'Tres cejas diseñadas, tres formas simétricas. Vuelve a jugar para mejorar tu precisión en el primer intento.',
+      best:'Tu récord', feedbackScore:(n)=>n+' puntos de precisión en el primer intento.'
+    }
+  };
+  const tr = () => document.documentElement.lang === 'es' ? copy.es : copy.en;
+  let stage=0, score=0, rounds=null, target=[], selected=[], marks=[], evaluated=false, solved=false, finished=false, opener=null;
+  let message='guide', messageArgs=[], previousBest=0;
+  try { const old=Number(localStorage.getItem(KEY)); if(Number.isFinite(old)) previousBest=Math.max(0,Math.min(TOTAL,Math.floor(old))); } catch(e){}
+  function setMessage(key,...args){message=key;messageArgs=args;renderFeedback();}
+  function renderFeedback(){const v=tr()[message];feedback.textContent=typeof v==='function'?v(...messageArgs):v;feedback.classList.toggle('is-win',solved);}
+  function makeCanvas(grid){
+    const canvas=document.createElement('canvas');canvas.className='nt-game-thread';canvas.setAttribute('aria-hidden','true');grid.append(canvas);return canvas;
+  }
+  function draw(grid,points){
+    const canvas=grid.querySelector('canvas');
+    if(!canvas||!grid.clientWidth||!grid.clientHeight||!points.length)return;
+    const w=grid.clientWidth,h=grid.clientHeight, d=Math.min(2,window.devicePixelRatio||1);
+    canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);
+    const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(d,d);ctx.clearRect(0,0,w,h);
+    let runs=[],run=[];
+    for(let i=0;i<points.length;i++){
+      if(points[i]===null){if(run.length)runs.push(run);run=[];continue;}
+      run.push([(i+.5)*w/points.length,(points[i]+.5)*h/ROWS]);
+    }
+    if(run.length)runs.push(run);
+    for(const segment of runs){
+      if(segment.length<2)continue;
+      ctx.beginPath();ctx.moveTo(...segment[0]);
+      for(let i=0;i<segment.length-1;i++){
+        let p0=segment[Math.max(0,i-1)],p1=segment[i],p2=segment[i+1],p3=segment[Math.min(segment.length-1,i+2)];
+        ctx.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]);
+      }
+      ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='rgba(181,129,64,.15)';ctx.lineWidth=11;ctx.stroke();
+      const gold=ctx.createLinearGradient(0,0,w,h);gold.addColorStop(0,'#c9a368');gold.addColorStop(.45,'#a5753d');gold.addColorStop(1,'#e0b982');
+      ctx.strokeStyle=gold;ctx.lineWidth=3.7;ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.48)';ctx.lineWidth=.9;ctx.stroke();
+    }
+  }
+  function redraw(){if(dialog.open&&!finished){draw(ref,rounds[stage]);draw(board,selected);}}
+  function setDotLabel(dot,c,r){
+    const t=tr(), chosen=selected[c]===r,mark=chosen?marks[c]:null;
+    dot.classList.toggle('is-selected',chosen);
+    dot.classList.toggle('is-miss',chosen&&mark===false);
+    dot.classList.toggle('is-correct',chosen&&mark===true);
+    dot.setAttribute('aria-pressed',String(chosen));
+    dot.setAttribute('aria-label',t.dot(c+1,r+1,chosen?(mark===true?t.correct:mark===false?t.wrong:t.selected):''));
+    dot.disabled=solved;
+  }
+  function refreshDots(){board.querySelectorAll('button.nt-game-dot').forEach(dot=>setDotLabel(dot,Number(dot.dataset.col),Number(dot.dataset.row)));}
+  function showStatus(){
+    const t=tr(),count=selected.filter(x=>x!==null).length;
+    roundLabel.textContent=t.round(stage+1,rounds.length)+' · '+t.stages[stage];
+    progress.textContent=t.progress(count,target.length);
+    scoreEl.textContent=score+' / '+TOTAL;
+    check.textContent=solved?(stage===rounds.length-1?t.finish:t.next):t.check;
+    check.disabled=!solved&&count!==target.length;
+    clear.disabled=solved||count===0;
+    close.setAttribute('aria-label',t.close);
+    board.setAttribute('aria-label',t.your);
+    ref.setAttribute('aria-label',t.ref(rounds[stage].map(x=>x+1)));
+    stageDots.forEach((el,i)=>{el.classList.toggle('is-active',i===stage);el.classList.toggle('is-complete',i<stage||i===stage&&solved);});
+    refreshDots();renderFeedback();redraw();
+  }
+  function focusDot(dot,moveFocus=true){
+    board.querySelectorAll('button.nt-game-dot').forEach(el=>el.tabIndex=el===dot?0:-1);
+    if(moveFocus)dot.focus({preventScroll:true});
+  }
+  function choose(c,r,dot){
+    if(solved)return;
+    selected[c]=r;marks[c]=null;focusDot(dot,false);
+    if(selected.every(x=>x!==null))setMessage(evaluated?'adjust':'ready');
+    else setMessage('guide');
+    showStatus();
+  }
+  function buildGrid(grid,points,interactive){
+    grid.replaceChildren();grid.style.setProperty('--nt-cols',String(points.length));makeCanvas(grid);
+    for(let r=0;r<ROWS;r++)for(let c=0;c<points.length;c++){
+      const dot=document.createElement(interactive?'button':'span');dot.className='nt-game-dot';
+      if(interactive){dot.type='button';dot.dataset.col=c;dot.dataset.row=r;dot.tabIndex=r===0&&c===0?0:-1;setDotLabel(dot,c,r);dot.addEventListener('click',()=>choose(c,r,dot));}
+      else if(points[c]===r)dot.classList.add('is-selected');
+      if(!interactive)dot.setAttribute('aria-hidden','true');
+      grid.append(dot);
+    }
+  }
+  function startRound(){
+    target=[...rounds[stage]].reverse();selected=Array(target.length).fill(null);marks=Array(target.length).fill(null);evaluated=false;solved=false;
+    play.hidden=false;done.hidden=true;finished=false;buildGrid(ref,rounds[stage],false);buildGrid(board,selected,true);
+    setMessage('guide');showStatus();
+  }
+  function newGame(){
+    rounds=patterns.map(pool=>[...pool[Math.floor(Math.random()*pool.length)]]);stage=0;score=0;startRound();
+  }
+  function finishGame(){
+    finished=true;play.hidden=true;done.hidden=false;
+    previousBest=Math.max(previousBest,score);
+    try{localStorage.setItem(KEY,String(previousBest));}catch(e){}
+    renderResult();$('nt-game-result-title').focus({preventScroll:true});
+  }
+  function renderResult(){
+    const t=tr(),perfect=score===TOTAL;
+    close.setAttribute('aria-label',t.close);
+    $('nt-game-result-title').textContent=perfect?t.perfectTitle:t.completeTitle;
+    $('nt-game-result-copy').textContent=perfect?t.perfectCopy:t.completeCopy;
+    $('nt-game-final-score').textContent=score+'/'+TOTAL;
+    $('nt-game-best').textContent=previousBest+'/'+TOTAL;
+  }
+  check.addEventListener('click',()=>{
+    if(solved){if(stage===rounds.length-1)finishGame();else{stage++;startRound();board.querySelector('button').focus({preventScroll:true});}return;}
+    if(selected.some(x=>x===null))return;
+    marks=selected.map((x,i)=>x===target[i]);const n=marks.filter(Boolean).length;
+    if(!evaluated){score+=n;evaluated=true;}
+    solved=n===target.length;
+    setMessage(solved?'win':'miss',n,target.length);showStatus();
+  });
+  clear.addEventListener('click',()=>{if(solved)return;selected.fill(null);marks.fill(null);setMessage('cleared');showStatus();focusDot(board.querySelector('button'));});
+  board.addEventListener('keydown',e=>{
+    const dot=e.target.closest('button.nt-game-dot');if(!dot||solved)return;
+    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!delta)return;
+    e.preventDefault();
+    const c=Math.min(target.length-1,Math.max(0,Number(dot.dataset.col)+delta[0])),r=Math.min(ROWS-1,Math.max(0,Number(dot.dataset.row)+delta[1]));
+    const next=board.querySelector('[data-col="'+c+'"][data-row="'+r+'"]');if(next)focusDot(next);
+  });
+  function openGame(e){
+    if(dialog.open)return;opener=e.currentTarget;
+    if(typeof dialog.showModal!=='function'){return;}
+    dialog.showModal();document.body.classList.add('nt-game-open');dialog.scrollTop=0;
+    if(!rounds)newGame();else if(finished)renderResult();else showStatus();
+    requestAnimationFrame(redraw);
+  }
+  function closeGame(){if(dialog.open)dialog.close();}
+  launch.addEventListener('click',openGame);heroLaunch.addEventListener('click',openGame);
+  close.addEventListener('click',closeGame);leave.addEventListener('click',closeGame);
+  replay.addEventListener('click',()=>{newGame();board.querySelector('button').focus({preventScroll:true});dialog.scrollTop=0;});
+  dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeGame();});
+  dialog.addEventListener('close',()=>{document.body.classList.remove('nt-game-open');if(opener)opener.focus({preventScroll:true});});
+  new MutationObserver(()=>{if(!rounds)return;if(finished)renderResult();else showStatus();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  if('ResizeObserver' in window){const ro=new ResizeObserver(redraw);ro.observe(ref);ro.observe(board);}else window.addEventListener('resize',redraw);
+})();
+
 </script>
 </body></html>
