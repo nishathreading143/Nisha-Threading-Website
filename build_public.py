@@ -20,7 +20,7 @@ CATEGORIES={
 'Explore women’s haircuts, trims, layers, styling and root color touch-ups with or without a wash. See prices and request your next hair appointment.',
 'Explora cortes, despuntes, capas, peinados y retoques de color de raíces con o sin lavado. Consulta precios y solicita tu próxima cita.'),
 'lashes': ('eyelash-extensions','Eyelashes & Lash Extensions','Pestañas y extensiones',
-'Choose from basic eyelashes and hybrid, volume, mega volume, wispy or cat-eye lash looks. Explore our prices and request your preferred service.',
+'Choose from basic eyelashes, lash extensions, eyelash lifting, and a lash lift and tint combination. Explore our prices and request your preferred service.',
 'Elige pestañas básicas o estilos híbridos, volumen, mega volumen, wispy y ojo de gato. Explora los precios y solicita tu servicio preferido.'),
 'permanent': ('permanent-eyebrows','Permanent Eyebrows & Color Corrections','Cejas permanentes y correcciones de color',
 'Explore microblading, powder, ombre, combination and nano brows, permanent eyebrow tattoos, color corrections and eyebrow tattoo removal.',
