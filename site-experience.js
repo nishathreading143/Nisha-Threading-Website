@@ -39,7 +39,9 @@
   const sizes=[...dialog.querySelectorAll('[data-size]')];
   const tr=(en,es)=>document.documentElement.lang==='es'?es:en;
   const key='nisha-golden-slide-best-v1';
-  let size=3,tiles=[],moves=0,won=false,opener=null,notice='ready';
+  let size=3,tiles=[],moves=0,won=false,opener=null,notice='ready',history={};
+  const rewardStarts=[[1,2,5,3,0,7,4,8,6],[4,3,0,6,2,1,7,8,5],[4,2,5,1,0,7,3,8,6],[0,3,4,6,1,8,7,5,2],[6,0,2,1,5,7,4,8,3],[0,1,2,8,7,6,4,3,5],[1,2,5,3,0,8,6,7,4],[0,7,1,3,2,8,6,5,4],[3,7,0,8,1,2,6,5,4],[3,0,2,8,5,7,1,6,4],[0,2,5,8,6,7,1,3,4],[3,0,1,8,7,2,4,6,5],[3,0,1,7,2,8,4,6,5],[4,8,0,3,1,2,6,7,5],[4,3,0,8,7,1,6,5,2],[3,8,2,1,4,5,0,6,7],[0,8,1,3,6,2,4,5,7],[3,0,2,8,7,1,6,4,5],[3,8,1,6,0,5,7,2,4],[3,7,0,4,1,8,6,5,2],[3,0,2,8,4,5,1,6,7],[4,0,2,6,3,5,1,8,7],[6,0,1,3,7,2,4,8,5],[4,0,2,1,6,8,3,7,5]];
+  function proofStep(i){const step={i,blank:tiles.indexOf(8)};tiles.forEach((v,k)=>step['p'+k]=v);return step;}
   let records={};
   try{const v=JSON.parse(localStorage.getItem(key)||'{}');if(v&&typeof v==='object')for(const n of [3,4])if(Number.isInteger(v[n])&&v[n]>0)records[n]=v[n];}catch(e){}
   const solved=()=>tiles.every((v,i)=>v===i);
@@ -53,17 +55,22 @@
     size=n;const count=n*n;
     // Scramble with only valid moves from the solved state, avoiding immediate reversals.
     // This makes even the 4x4 puzzles reachable, unlike arbitrary tile shuffles.
-    tiles=Array.from({length:count},(_,i)=>i);
-    let blank=count-1,previous=-1;
-    for(let i=0;i<(n===3?13:31);i++){
-      const opts=neighbors(blank,n).filter(p=>p!==previous);
-      const next=opts[Math.floor(Math.random()*opts.length)];swap(blank,next);previous=blank;blank=next;
+    if(n===3){
+      tiles=rewardStarts[Math.floor(Math.random()*rewardStarts.length)].slice();
+      history={s0:proofStep(0)};
+    }else{
+      history={};tiles=Array.from({length:count},(_,i)=>i);
+      let blank=count-1,previous=-1;
+      for(let i=0;i<31;i++){
+        const opts=neighbors(blank,n).filter(p=>p!==previous);
+        const next=opts[Math.floor(Math.random()*opts.length)];swap(blank,next);previous=blank;blank=next;
+      }
+      if(solved())swap(blank,neighbors(blank)[0]);
     }
-    if(solved()){swap(blank,neighbors(blank)[0])}
     moves=0;won=false;notice='ready';render();
   }
   function message(){
-    if(won)return tr('Beautiful! You completed the logo in '+moves+' moves.','¡Hermoso! Completaste el logotipo en '+moves+' movimientos.');
+    if(won)return tr('Beautiful! You completed the logo in '+moves+' moves.'+(size===3&&moves>100?' Try again in 100 or fewer for the coupon.':''),'¡Hermoso! Completaste el logotipo en '+moves+' movimientos.'+(size===3&&moves>100?' Inténtalo de nuevo en 100 o menos para ganar el cupón.':''));
     if(notice==='invalid')return tr('Choose a tile next to the empty square.','Elige una pieza junto al espacio vacío.');
     if(notice==='moved')return tr('Keep going — rebuild the monogram.','Sigue adelante para reconstruir el monograma.');
     return tr('Start with any highlighted tile next to the empty square.','Comienza con una pieza resaltada junto al espacio vacío.');
@@ -111,8 +118,10 @@
     const blank=tiles.indexOf(size*size-1);
     if(!neighbors(blank).includes(pos)){notice='invalid';status.textContent=message();return}
     swap(blank,pos);moves++;notice='moved';won=solved();
+    if(size===3&&moves<=100)history['s'+moves]=proofStep(moves);
     if(won&&(!records[size]||moves<records[size])){records[size]=moves;try{localStorage.setItem(key,JSON.stringify(records))}catch(e){}}
     render(tile,pos,blank);
+    if(won&&size===3&&moves>=1&&moves<=100)window.dispatchEvent(new CustomEvent('nisha:coupon-win',{detail:{score:moves,steps:history}}));
   }
   board.addEventListener('keydown',ev=>{
     if(won||!tiles.length)return;
