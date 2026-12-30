@@ -206,7 +206,7 @@ button.nt-game-dot:focus-visible{outline:2px solid #916237;outline-offset:-3px;b
       </form>
     </div>
     <div id="ns-account" hidden class="ns-account"><span id="ns-user"></span><button class="ns-link" type="button" id="ns-logout" data-en="Sign out" data-es="Cerrar sesión">Sign out</button></div>
-    <div id="ns-verify" hidden class="ns-verify"><p data-en="Verify your email address before requesting appointments." data-es="Verifica tu correo electrónico antes de solicitar citas.">Verify your email address before requesting appointments.</p><div class="ns-actions"><button class="ns-secondary" id="ns-send-verify" type="button" data-en="Send verification email" data-es="Enviar correo de verificación">Send verification email</button><button class="ns-primary" id="ns-refresh-verify" type="button" data-en="I verified my email" data-es="Ya verifiqué mi correo">I verified my email</button></div></div>
+    <div id="ns-verify" hidden class="ns-verify"><p data-en="Send or resend your verification email, open the link in your inbox (including Spam), then return here and select I verified my email." data-es="Envía o reenvía el correo de verificación, abre el enlace en tu bandeja o en correo no deseado y vuelve aquí para seleccionar Ya verifiqué mi correo.">Send or resend your verification email, open the link in your inbox (including Spam), then return here and select I verified my email.</p><div class="ns-actions"><button class="ns-secondary" id="ns-send-verify" type="button" data-en="Send / resend verification email" data-es="Enviar / reenviar correo de verificación">Send / resend verification email</button><button class="ns-primary" id="ns-refresh-verify" type="button" data-en="I verified my email" data-es="Ya verifiqué mi correo">I verified my email</button></div></div>
     <div id="ns-member" hidden>
       <div class="ns-member-grid">
         <div class="ns-calendar-pane">
@@ -499,5 +499,5 @@ if('IntersectionObserver' in window){const observer=new IntersectionObserver(ent
 })();
 
 </script>
-<script defer src="scheduler.js"></script>
+<script defer src="scheduler.js?v=20261229-verification"></script>
 </body></html>
