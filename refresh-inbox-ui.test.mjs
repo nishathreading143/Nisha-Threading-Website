@@ -1,6 +1,6 @@
 import fs from 'node:fs';import {JSDOM} from 'jsdom';import assert from 'node:assert/strict';
 const source=fs.readFileSync('_site/index.html','utf8'),release=JSON.parse(fs.readFileSync('_site/release.json'));
-const dom=new JSDOM(source,{url:'https://nishathreading143.github.io/Nisha-Threading-Website/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document,$=id=>d.getElementById(id);
+const dom=new JSDOM(source,{url:'https://nishathreading.com/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document,$=id=>d.getElementById(id);
 let fetchCount=0,fetchUrl='',opts;
 w.fetch=async (url,options)=>{fetchCount++;fetchUrl=url;opts=options;return {ok:true,json:async()=>({version:'next-version',builtAt:release.builtAt+1000})};};
 w.confirm=()=>true;
