@@ -1,0 +1,111 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "schedulerV1": {
+      "config": {
+        ".read": true,
+        "open": {
+          ".write": "(auth != null && auth.token.email_verified === true && auth.token.email != null && auth.token.email === 'nishathreading143@gmail.com')",
+          ".validate": "newData.isBoolean()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "closedDays": {
+        ".read": "auth != null && auth.token.email_verified === true && auth.token.email != null",
+        "$date": {
+          ".write": "(auth != null && auth.token.email_verified === true && auth.token.email != null && auth.token.email === 'nishathreading143@gmail.com')",
+          ".validate": "$date.matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/) && newData.val() === true"
+        }
+      },
+      "slots": {
+        ".read": "auth != null && auth.token.email_verified === true && auth.token.email != null",
+        "$date": {
+          "$slot": {
+            ".write": "(auth != null && auth.token.email_verified === true && auth.token.email != null && auth.token.email === 'nishathreading143@gmail.com') && !data.exists() && newData.exists() && !newData.child('hold').exists()",
+            ".validate": "$date.matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/) && newData.hasChildren(['start','minute','allow']) && $slot === '' + newData.child('start').val()",
+            "start": {
+              ".validate": "newData.isNumber() && newData.val() % 900000 === 0 && (!data.exists() || newData.val() === data.val())"
+            },
+            "minute": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1440 && newData.val() % 15 === 0 && (!data.exists() || newData.val() === data.val())"
+            },
+            "allow": {
+              ".validate": "newData.isString() && newData.val().matches(/^(all|brow-facial)$/) && (!data.exists() || newData.val() === data.val())"
+            },
+            "hold": {
+              ".write": "(auth != null && auth.token.email_verified === true && auth.token.email != null && !data.exists() && newData.isString() && !root.child('schedulerV1').child('requests').child(newData.val()).exists() && newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('uid').val() === auth.uid && newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('status').val() === 'pending' && newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('duration').val() === 15 && newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('date').val() === $date && newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('start').val() === newData.parent().child('start').val() && (newData.parent().child('allow').val() === 'all' || (newData.parent().child('allow').val() === 'brow-facial' && newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('service').val().matches(/^s(2[2-9]|3[89]|4[0-2])$/)))) || ((auth != null && auth.token.email_verified === true && auth.token.email != null && auth.token.email === 'nishathreading143@gmail.com') && newData.isString() && (!data.exists() || data.val() === newData.val()) && newData.parent().parent().parent().parent().child('requests').child(newData.val()).exists() && (newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('status').val() === 'pending' || newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('status').val() === 'approved') && newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('date').val() === $date && newData.parent().child('start').val() >= newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('start').val() && newData.parent().child('start').val() < newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('start').val() + newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('duration').val() * 60000 && (newData.parent().child('allow').val() === 'all' || (newData.parent().child('allow').val() === 'brow-facial' && newData.parent().parent().parent().parent().child('requests').child(newData.val()).child('service').val().matches(/^s(2[2-9]|3[89]|4[0-2])$/)))) || ((auth != null && auth.token.email_verified === true && auth.token.email != null && auth.token.email === 'nishathreading143@gmail.com') && data.isString() && !newData.exists() && newData.parent().parent().parent().parent().child('requests').child(data.val()).exists() && (!(newData.parent().parent().parent().parent().child('requests').child(data.val()).child('status').val() === 'pending' || newData.parent().parent().parent().parent().child('requests').child(data.val()).child('status').val() === 'approved') || data.parent().child('start').val() >= newData.parent().parent().parent().parent().child('requests').child(data.val()).child('start').val() + newData.parent().parent().parent().parent().child('requests').child(data.val()).child('duration').val() * 60000))",
+              ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/)"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        }
+      },
+      "requests": {
+        ".indexOn": [
+          "uid",
+          "createdAt"
+        ],
+        ".read": "(auth != null && auth.token.email_verified === true && auth.token.email != null && auth.token.email === 'nishathreading143@gmail.com') || (auth != null && auth.token.email_verified === true && auth.token.email != null && query.orderByChild === 'uid' && query.equalTo === auth.uid)",
+        "$id": {
+          ".read": "(auth != null && auth.token.email_verified === true && auth.token.email != null && auth.token.email === 'nishathreading143@gmail.com') || (auth != null && auth.token.email_verified === true && auth.token.email != null && data.child('uid').val() === auth.uid)",
+          ".write": "(auth != null && auth.token.email_verified === true && auth.token.email != null && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && newData.child('status').val() === 'pending' && newData.child('duration').val() === 15 && root.child('schedulerV1').child('config/open').val() === true && root.child('schedulerV1').child('closedDays').child(newData.child('date').val()).val() !== true && root.child('schedulerV1').child('slots').child(newData.child('date').val()).child('' + newData.child('start').val()).exists() && !root.child('schedulerV1').child('slots').child(newData.child('date').val()).child('' + newData.child('start').val()).child('hold').exists() && root.child('schedulerV1').child('slots').child(newData.child('date').val()).child('' + newData.child('start').val()).child('start').val() === newData.child('start').val() && newData.child('start').val() > now && newData.child('start').val() <= now + 61 * 86400000 && (root.child('schedulerV1').child('slots').child(newData.child('date').val()).child('' + newData.child('start').val()).child('allow').val() === 'all' || (root.child('schedulerV1').child('slots').child(newData.child('date').val()).child('' + newData.child('start').val()).child('allow').val() === 'brow-facial' && newData.child('service').val().matches(/^s(2[2-9]|3[89]|4[0-2])$/))) && newData.parent().parent().child('memberRate').child(auth.uid).child('id').val() === $id && newData.child('createdAt').val() >= now - 10000 && newData.child('createdAt').val() <= now && newData.child('updatedAt').val() === newData.child('createdAt').val()) || ((auth != null && auth.token.email_verified === true && auth.token.email != null && auth.token.email === 'nishathreading143@gmail.com') && data.exists() && newData.exists() && newData.child('uid').val() === data.child('uid').val() && newData.child('email').val() === data.child('email').val() && newData.child('name').val() === data.child('name').val() && newData.child('service').val() === data.child('service').val() && newData.child('date').val() === data.child('date').val() && newData.child('start').val() === data.child('start').val() && newData.child('createdAt').val() === data.child('createdAt').val() && ((data.child('status').val() === 'pending' && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved' || newData.child('status').val() === 'rejected')) || (data.child('status').val() === 'approved' && (newData.child('status').val() === 'approved' || newData.child('status').val() === 'cancelled'))) && newData.child('updatedAt').val() >= now - 10000 && newData.child('updatedAt').val() <= now)",
+          ".validate": "$id.matches(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/) && newData.hasChildren([\"uid\", \"email\", \"name\", \"service\", \"date\", \"start\", \"duration\", \"status\", \"createdAt\", \"updatedAt\"]) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 0) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 0)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 0) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 0)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 15) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 900000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 15) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 900000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 30) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 1800000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 30) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 1800000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 45) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 2700000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 45) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 2700000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 60) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 3600000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 60) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 3600000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 75) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 4500000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 75) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 4500000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 90) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 5400000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 90) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 5400000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 105) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 6300000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 105) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 6300000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 120) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 7200000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 120) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 7200000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 135) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 8100000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 135) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 8100000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 150) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 9000000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 150) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 9000000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 165) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 9900000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 165) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 9900000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 180) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 10800000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 180) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 10800000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 195) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 11700000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 195) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 11700000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 210) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 12600000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 210) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 12600000)).child('hold').val() !== $id)) && ((((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 225) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 13500000)).child('hold').val() === $id) || (!((newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved') && newData.child('duration').val() > 225) && newData.parent().parent().child('slots').child(newData.child('date').val()).child('' + (newData.child('start').val() + 13500000)).child('hold').val() !== $id))",
+          "uid": {
+            ".validate": "newData.isString() && newData.val().length <= 128"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 254"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 80"
+          },
+          "service": {
+            ".validate": "newData.isString() && newData.val().matches(/^s(0[0-9]|[1-3][0-9]|4[0-2])$/)"
+          },
+          "date": {
+            ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/)"
+          },
+          "start": {
+            ".validate": "newData.isNumber() && newData.val() % 900000 === 0"
+          },
+          "duration": {
+            ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 240 && newData.val() % 5 === 0"
+          },
+          "status": {
+            ".validate": "newData.isString() && newData.val().matches(/^(pending|approved|rejected|cancelled)$/)"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "memberRate": {
+        "$uid": {
+          ".read": "auth != null && auth.token.email_verified === true && auth.token.email != null && auth.uid === $uid",
+          ".write": "auth != null && auth.token.email_verified === true && auth.token.email != null && auth.uid === $uid && newData.exists() && (!data.exists() || data.child('at').val() <= now - 10000) && newData.child('at').val() >= now - 10000 && newData.child('at').val() <= now && newData.parent().parent().child('requests').child(newData.child('id').val()).child('uid').val() === auth.uid && newData.parent().parent().child('requests').child(newData.child('id').val()).child('createdAt').val() === newData.child('at').val() && !root.child('schedulerV1').child('requests').child(newData.child('id').val()).exists()",
+          ".validate": "newData.hasChildren(['id','at'])",
+          "id": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/)"
+          },
+          "at": {
+            ".validate": "newData.isNumber()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}
