@@ -1,0 +1,7 @@
+import fs from 'node:fs';import {JSDOM} from 'jsdom';import assert from 'node:assert/strict';
+const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://example.test/',runScripts:'outside-only'}),w=dom.window;const d=w.document;
+w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','')};w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open')};
+let finish,fail;const $=id=>d.getElementById(id);w.$=$;w.tr=(e,s)=>e;w.A={sendEmailVerification:()=>new Promise((res,rej)=>{finish=res;fail=rej})};
+const s=fs.readFileSync('scheduler-inbox.js','utf8');const start=s.indexOf("const verifyPopup="),end=s.indexOf("$('ns-auth-form').addEventListener",start);assert(start>0&&end>start);w.eval(s.slice(start,end)+'\nwindow.testSend=sendVerificationWithNotice;');
+const request=w.testSend({});assert($('ns-verify-popup').open);assert($('ns-verify-popup-title').textContent.includes('Sending'));assert($('ns-verify-popup-done').disabled);assert($('ns-verify-spam').hidden);finish();await request;assert(!$('ns-verify-spam').hidden);assert(!$('ns-verify-popup-done').disabled);assert($('ns-verify-popup-title').textContent.includes('requested'));$('ns-verify-popup-done').click();assert(!$('ns-verify-popup').open);
+const failed=w.testSend({});fail(Error('network'));await assert.rejects(failed);assert($('ns-verify-popup-title').textContent.includes('Could not send'));assert($('ns-verify-spam').hidden);console.log('PASS: sending, success + Spam/Junk, dismissal and failure verification states.');dom.window.close();
