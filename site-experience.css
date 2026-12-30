@@ -1,0 +1,76 @@
+/* Quiet motion: touch and keyboard users get the same current-section cue. */
+.service-panel{transition:border-color .28s ease,box-shadow .28s ease}
+.service-panel.is-current{border-color:#c4a575;box-shadow:0 3px 18px #936f3520}
+.service-panel .service-visual{isolation:isolate}
+.service-panel .photo img{transition:transform .65s cubic-bezier(.22,.61,.36,1);transform-origin:center}
+.service-panel .service-icon{transition:background-color .28s,color .28s}
+.service-panel.is-current .service-icon,.service-panel:focus-within .service-icon{color:#805c2d;background:#f7e5e9}
+#threading .service-visual,#threading .photo{background:linear-gradient(145deg,#f3dada,#fff7f4)}
+#threading .photo img{object-fit:contain;object-position:center}
+@media(hover:hover) and (pointer:fine){
+ .service-panel:hover{border-color:#ba9560;box-shadow:0 8px 28px #936f3520}
+ .service-panel:hover .photo img{transform:scale(1.032)}
+ .service-panel:hover .service-icon{color:#805c2d;background:#f7e5e9}
+}
+.service-panel:focus-within{border-color:#ba9560;box-shadow:0 3px 18px #936f3520}
+@media(max-width:760px){#threading .service-visual{height:auto;aspect-ratio:3/2}}
+/* The optional logo puzzle is distinct from the salon's booking experience. */
+.nt-game-hero-link{display:inline-flex;align-items:center;gap:8px;padding:9px 0 3px;border:0;background:none;color:#866032;font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.nt-game-hero-link:hover{color:#62414c}
+.nt-game-hero-link[hidden],.nt-game-teaser[hidden]{display:none}
+.nt-game-teaser{padding:30px 0 36px;background:var(--cream);border-top:1px solid var(--line);scroll-margin-top:14px}
+.nt-game-invite{display:flex;align-items:center;justify-content:space-between;gap:26px;padding:24px 30px;border:1px solid #e6d5d9;border-radius:12px;background:linear-gradient(112deg,#fffdfb 12%,#fceef0 100%)}
+.nt-game-invite-main{display:flex;align-items:center;gap:21px;min-width:0}
+.nt-game-emblem{width:68px;height:68px;border:1px solid var(--gold-soft);border-radius:13px;background:#fbecef;overflow:hidden;flex:none}
+.nt-game-emblem img{width:100%;height:100%;object-fit:cover}
+.nt-game-invite h2{font:600 34px/1 var(--display);letter-spacing:-.02em;margin:4px 0 5px}
+.nt-game-invite p{font-size:13px;color:var(--muted);line-height:1.5}
+.nt-game-kicker{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:#866032}
+.nt-game-action,.nt-game-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:6px;padding:10px 17px;cursor:pointer;font-size:13px;font-weight:600;line-height:1.3;text-align:center}
+.nt-game-action{border:1px solid var(--ink);background:var(--ink);color:white}
+.nt-game-action:hover{background:#6e4b55;border-color:#6e4b55}
+.nt-game-secondary{border:1px solid #d8c2c7;background:#fffaf9;color:#66434c}
+.nt-game-secondary:hover{background:#fbecef}
+body.nt-game-open{overflow:hidden}
+.nt-game-dialog{border:1px solid #d6b687;border-radius:16px;padding:0;max-width:min(calc(100% - 24px),640px);width:640px;max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);color:var(--ink);background:var(--cream);box-shadow:0 25px 80px #32202538;overflow:auto;overscroll-behavior:contain}
+.nt-game-dialog:not([open]){display:none}
+.nt-game-dialog::backdrop{background:rgba(38,25,31,.56);backdrop-filter:blur(3px)}
+.nt-game-shell{position:relative;padding:24px 28px 26px}
+.nt-game-close{position:absolute;right:13px;top:13px;width:44px;height:44px;border:1px solid #eadde0;border-radius:50%;background:white;color:var(--ink);cursor:pointer;font:400 26px/1 var(--sans)}
+.nt-game-close:hover{background:#fbecef}
+.nt-game-title{font:600 42px/.98 var(--display);letter-spacing:-.03em;margin:4px 48px 8px 0}
+.nt-game-lead{color:var(--muted);font-size:14px;line-height:1.5;max-width:500px}
+.nt-game-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 0 13px}
+.nt-game-difficulty{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.nt-game-difficulty button{border:1px solid #d8c2c7;background:#fff;color:#60454f;border-radius:20px;padding:7px 11px;min-height:36px;cursor:pointer;font-size:12px;font-weight:600}
+.nt-game-difficulty button[aria-pressed=true]{background:#f4dfe5;border-color:#b38b53;color:#3f2a31}
+.nt-game-moves{padding:6px 12px;border:1px solid #e4cfd5;border-radius:10px;min-width:86px;text-align:center;background:#faf0f2;color:#654751;font-size:11px;white-space:nowrap}
+.nt-game-moves strong{font:700 19px/1.15 var(--sans);display:block;color:var(--ink);font-variant-numeric:tabular-nums}
+.nt-game-layout{display:grid;grid-template-columns:minmax(0,1fr) 114px;align-items:start;gap:16px}
+.nt-game-board{--n:3;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));gap:3px;aspect-ratio:1;padding:5px;width:100%;min-width:0;background:#e6d2d6;border:1px solid #c6a777;border-radius:12px;overflow:hidden;touch-action:manipulation}
+.nt-game-board.is-solved{gap:0}
+.nt-game-tile{min-width:0;min-height:0;padding:0;position:relative;display:block;border:0;border-radius:3px;background-image:url("brand/icon-512.png");background-repeat:no-repeat;cursor:default;overflow:hidden}
+.nt-game-tile.is-movable{cursor:pointer;box-shadow:inset 0 0 0 1px #c19a60;transition:box-shadow .16s,filter .16s}
+.nt-game-tile.is-movable:hover{filter:brightness(1.04);box-shadow:inset 0 0 0 2px #a57544}
+.nt-game-tile:focus-visible{outline:3px solid #7a4f2b;outline-offset:-3px;z-index:2}
+.nt-game-tile .nt-game-number{position:absolute;bottom:4px;right:4px;padding:1px 4px;border-radius:5px;background:#fff8f4cd;color:#503c42;font:600 10px/1.35 var(--sans)}
+.nt-game-blank{border:1px dashed #c5a58a;background:#faeef0;border-radius:3px;display:grid;place-items:center;color:#b18a5a;font-size:25px;user-select:none}
+.nt-game-blank span{opacity:.75}
+.nt-game-board.is-solved .nt-game-tile{border-radius:0;box-shadow:none}
+.nt-game-board.is-solved .nt-game-number{display:none}
+.nt-game-guide{text-align:center;color:var(--muted);font-size:11px;line-height:1.4}
+.nt-game-guide strong{display:block;font-size:11px;margin-bottom:7px;color:#866032;text-transform:uppercase;letter-spacing:.075em}
+.nt-game-guide img{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid #c6a777;border-radius:8px;margin-bottom:9px}
+.nt-game-guide kbd{font:600 12px var(--sans);display:block;margin-top:6px;color:#695052}
+.nt-game-feedback{min-height:44px;display:flex;align-items:center;padding:9px 12px;background:#f8edef;border-left:3px solid #c9a16c;border-radius:4px;color:#674b56;font-size:13px;line-height:1.4;margin-top:12px}
+.nt-game-feedback.is-win{background:#edf4ed;border-color:#658b6b;color:#355e42}
+.nt-game-controls{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.nt-game-footnote{font-size:11px;color:var(--muted);margin-top:10px}
+@media(max-width:760px){.nt-game-teaser{padding:22px 0 25px}.nt-game-invite{padding:20px;gap:16px}.nt-game-invite h2{font-size:29px}.nt-game-invite-main{gap:12px}.nt-game-emblem{width:54px;height:54px}}
+@media(max-width:520px){.nt-game-invite{align-items:flex-start;flex-direction:column}.nt-game-action{white-space:normal}.nt-game-invite>.nt-game-action{width:100%}.nt-game-shell{padding:18px 15px 20px}.nt-game-title{font-size:34px}.nt-game-layout{grid-template-columns:minmax(0,1fr) 77px;gap:9px}.nt-game-board{gap:2px;padding:4px}.nt-game-guide{font-size:10px}.nt-game-guide kbd{display:none}.nt-game-difficulty button{padding:7px 9px}.nt-game-toolbar{gap:5px}.nt-game-feedback{font-size:12px}.nt-game-guide strong{font-size:9px;letter-spacing:0}}
+@media(max-width:340px){.nt-game-shell{padding:16px 11px}.nt-game-layout{grid-template-columns:minmax(0,1fr) 60px}.nt-game-difficulty button{font-size:11px;padding:6px 7px}}
+@media(prefers-reduced-motion:reduce){.service-panel,.service-panel .photo img,.service-panel .service-icon,.nt-game-tile{transition:none!important}.service-panel:hover .photo img{transform:none}}
+
+.nt-game-tile.is-sliding{z-index:1;animation:nt-logo-slide .18s cubic-bezier(.2,.65,.3,1) both}
+@keyframes nt-logo-slide{from{transform:translate(var(--slide-x,0%),var(--slide-y,0%))}to{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){.nt-game-tile.is-sliding{animation:none!important}}
