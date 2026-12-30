@@ -1,0 +1,20 @@
+import {JSDOM} from 'jsdom';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://example.test/',runScripts:'outside-only',pretendToBeVisual:true});
+const w=dom.window,d=w.document;w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','')};w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');this.dispatchEvent(new w.Event('close'))};
+const $=id=>d.getElementById(id);const wait=()=>new Promise(r=>setTimeout(r,5));
+let actual,opened=false,response={kind:'signin'};
+w.NishaRewards={claim:async proof=>{actual=proof;return response},openAccount:()=>{opened=true}};
+w.eval(fs.readFileSync('site-experience.js','utf8'));w.eval(fs.readFileSync('coupon-rewards.js','utf8'));
+const launch=d.querySelector('#nt-game-launch')||d.querySelector('[id*="game-launch"]');assert(launch);launch.click();
+const board=$('nt-game-board');assert(board);const tiles=Array.from(board.children).map(x=>x.dataset.tile!==undefined?Number(x.dataset.tile):8);
+function solution(b){const q=[[b,[]]],seen=new Set([b.join('')]);for(let j=0;j<q.length;j++){let [a,p]=q[j];if(a.every((v,i)=>i===v))return p;let z=a.indexOf(8);for(let n=0;n<9;n++)if(Math.abs(n%3-z%3)+Math.abs(Math.floor(n/3)-Math.floor(z/3))===1){let c=a.slice();[c[n],c[z]]=[c[z],c[n]];let k=c.join('');if(!seen.has(k)){seen.add(k);q.push([c,[...p,n]])}}}}
+const moves=solution(tiles);assert(moves.length>0&&moves.length<=100);for(const pos of moves)board.querySelector('[data-pos="'+pos+'"]').click();
+await wait();assert(actual.score===moves.length);assert($('nt-coupon-dialog').open);assert($('nt-coupon-art').hidden);assert(!$('nt-coupon-signin').hidden);$('nt-coupon-signin').click();assert(opened);
+const record={month:'2026-12',email:'member@example.test',rewardId:'01234567-89ab-4cde-8fab-0123456789ab',awardedAt:Date.now(),score:moves.length};response={kind:'awarded',reward:record};
+w.dispatchEvent(new w.CustomEvent('nisha:reward-auth'));await wait();
+assert(!$('nt-coupon-art').hidden);assert($('nt-coupon-code').textContent.includes('NT-202612-0123456789'));assert($('nt-coupon-recipient').textContent===record.email);
+w.dispatchEvent(new w.CustomEvent('nisha:coupon-view',{detail:{...record,redeemedAt:Date.now()}}));assert($('nt-coupon-valid').textContent.includes('REDEEMED'));
+console.log('PASS: actual puzzle move path, guest sign-in, resume claim, confirmed flyer, and redeemed status.');
+dom.window.close();
