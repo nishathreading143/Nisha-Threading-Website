@@ -60,7 +60,7 @@ function stopWatch(){unsubs.forEach(unsub=>{try{unsub()}catch{}});unsubs=[];}
 function watch(p,cb){unsubs.push(B.onValue(p,s=>{cb(s.val()||{});},()=>msg('Calendar access is unavailable. Please sign in again or try later.','El calendario no está disponible. Inicia sesión de nuevo o inténtalo más tarde.','error')));}
 function handleUser(u){
  const label=$('header-signin-label');if(label){label.dataset.en=u?'My account':'Sign in';label.dataset.es=u?'Mi cuenta':'Entrar';label.textContent=label.dataset[lang()];}
- if(user?.uid!==u?.uid){$('ns-notes').value='';updateNotesCount();}
+ if(user?.uid!==u?.uid){$('ns-notes').value='';updateNotesCount();resetInboxFilters();}
  stopWatch();user=u;owner=!!(u&&u.emailVerified&&u.email===OWNER);requests={};slots={};closed={};selectedSlot=null;busy=false;members={};memberProfile=null;directoryReady=null;memberEditId=null;manualEditId=null;shell.classList.toggle('is-owner',owner);hide('ns-member-form');hide('ns-manual-form');inboxRead={};inboxReady=null;couponAwards={};couponReady=null;venue=null;venueReady=null;venueLoaded=false;accountView='appointments';hide('ns-account-nav');hide('ns-inbox');['ns-inbox-list','ns-my-list','ns-owner-list','ns-pending-list','ns-directory-list','ns-admin-grid','ns-manual-contact','ns-manual-time'].forEach(id=>$(id).replaceChildren());['ns-venue-address','ns-venue-directions','ns-venue-phone','ns-manual-name','ns-manual-email','ns-member-name','ns-member-email','ns-member-phone','ns-name'].forEach(id=>$(id).value='');['ns-member-login','ns-manual-note','ns-user','ns-owner-summary','ns-directory-count','ns-inbox-summary'].forEach(id=>$(id).textContent='');
  hide('ns-auth-panel',!!u||!ready);hide('ns-account',!u);hide('ns-verify',!u||u.emailVerified);hide('ns-member',true);hide('ns-owner',true);
  if(!u){msg(open?'Sign in or create an account to request an appointment.':'Online requests are not open yet. Owner sign-in is available.',open?'Inicia sesión o crea una cuenta para solicitar una cita.':'Las solicitudes todavía no están abiertas. La propietaria puede iniciar sesión.');return;}
@@ -416,7 +416,7 @@ function notificationEvents(){
  return events.sort((a,b)=>b.ts-a.ts||a.key.localeCompare(b.key));
 }
 function notificationText(e){
- if(e.type==='coupon')return [owner?tr('Customer earned a coupon','Un cliente ganó un cupón'):tr('Your $12 threading reward','Tu premio de depilación con hilo por $12'),owner?(e.coupon.email+' · '+tr('Solved the 3×3 logo puzzle.','Resolvió el rompecabezas 3×3.')):tr('You earned a cash-only eyebrow threading coupon!','¡Ganaste un cupón de depilación de cejas con hilo, solo efectivo!'),'approved'];
+ if(e.type==='coupon')return [owner?tr('Customer earned a coupon','Un cliente ganó un cupón'):tr('Your threading reward','Tu premio de depilación con hilo'),owner?([couponMemberName(e.coupon),e.coupon.email].filter(Boolean).join(' · ')+' · '+tr('Solved the 3×3 logo puzzle.','Resolvió el rompecabezas 3×3.')):tr('You earned an eyebrow threading coupon: $10 cash or $12 card!','¡Ganaste un cupón para depilación de cejas con hilo: $10 en efectivo o $12 con tarjeta!'),'approved'];
  const a=e.a;
  if(e.type==='requested')return [tr('New appointment request','Nueva solicitud de cita'),a.name+' · '+tr('Requested a service.','Solicitó un servicio.'), 'pending'];
  if(e.type==='approved')return [tr('Appointment confirmed','Cita confirmada'),tr('Nisha approved your appointment.','Nisha aprobó tu cita.'),'approved'];
@@ -440,25 +440,58 @@ function couponStateLabel(r){const k=couponState(r);return k==='redeemed'?tr('Re
 function showCoupon(r){window.dispatchEvent(new CustomEvent('nisha:coupon-view',{detail:r}));}
 function redeemCoupon(r){
  if(!owner||busy||couponReady!==true||couponState(r)!=='active')return;
- if(!window.confirm(tr('Mark coupon '+couponCode(r)+' redeemed? Confirm the customer has presented it and paid $12 cash for eyebrow threading. This cannot be undone.','¿Marcar el cupón '+couponCode(r)+' como canjeado? Confirma que el cliente presentó el cupón y pagó $12 en efectivo por depilación de cejas con hilo. No se puede deshacer.')))return;
+ if(!window.confirm(tr('Mark coupon '+couponCode(r)+' redeemed? Confirm the customer has presented it and paid $10 cash or $12 by card for eyebrow threading. This cannot be undone.','¿Marcar el cupón '+couponCode(r)+' como canjeado? Confirma que el cliente presentó el cupón y pagó $10 en efectivo o $12 con tarjeta por depilación de cejas con hilo. No se puede deshacer.')))return;
  act(async()=>{await B.set(path('couponAwards/'+r.uid+'/'+r.month+'/redeemedAt'),B.serverTimestamp());},'Coupon redeemed. It cannot be used again.','Cupón canjeado. No se puede usar nuevamente.');
 }
 function renderCouponDetail(card,r){
  const detail=el('div',undefined,'ns-coupon-detail');
- detail.append(el('strong',tr('$12 Eyebrow Threading · CASH ONLY','Depilación de cejas con hilo $12 · SOLO EFECTIVO')),el('span',couponCode(r),'ns-coupon-code'),el('span',tr('Score: '+r.score+' moves (3×3)','Puntuación: '+r.score+' movimientos (3×3)')),el('span',tr('Valid until ','Válido hasta ')+dayLabel(laDate(couponExpiry(r)))+' · '+timeLabel(couponExpiry(r))),el('span',couponStateLabel(r)));
+ detail.append(el('strong',tr('Eyebrow threading · $10 cash / $12 card','Depilación de cejas con hilo · $10 efectivo / $12 tarjeta')),el('span',couponCode(r),'ns-coupon-code'),el('span',tr('Score: '+r.score+' moves (3×3)','Puntuación: '+r.score+' movimientos (3×3)')),el('span',tr('Valid until ','Válido hasta ')+dayLabel(laDate(couponExpiry(r)))+' · '+timeLabel(couponExpiry(r))),el('span',couponStateLabel(r)));
  if(r.redeemedAt)detail.append(el('span',tr('Redeemed: ','Canjeado: ')+dayLabel(laDate(r.redeemedAt))+' · '+timeLabel(r.redeemedAt)));card.append(detail);
 }
+// Filters operate only on the already authorized owner's private inbox records.
+const inboxNorm=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function couponNames(r){const m=memberById(r.uid);return [...new Set([m?.name,...allRequests().filter(a=>a.uid===r.uid).map(a=>a.name)].filter(Boolean))];}
+function couponMemberName(r){return couponNames(r)[0]||'';}
+function inboxDateTerms(date){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date||''))return [];
+ const d=new Date(date+'T00:00:00Z'),[y,m,day]=date.split('-');if(!Number.isFinite(+d))return [];
+ const out=[date,m+'/'+day+'/'+y,Number(m)+'/'+Number(day)+'/'+y,Number(m)+'/'+Number(day)+'/'+y.slice(-2),m+'/'+day,Number(m)+'/'+Number(day),day+'/'+m+'/'+y];
+ for(const locale of ['en-US','es-US'])for(const month of ['long','short'])out.push(new Intl.DateTimeFormat(locale,{timeZone:'UTC',year:'numeric',month,day:'numeric'}).format(d));
+ return out;
+}
+function inboxEventDates(e){
+ const dates=[laDate(e.ts)];if(e.a?.date)dates.push(e.a.date);if(e.coupon){dates.push(laDate(couponExpiry(e.coupon)));if(e.coupon.redeemedAt)dates.push(laDate(e.coupon.redeemedAt));}return [...new Set(dates)];
+}
+function inboxEventMatches(e,query,date,type){
+ if(type==='appointments'&&e.type==='coupon'||type==='coupon'&&e.type!=='coupon'||type==='unread'&&inboxRead[e.key]===true)return false;
+ const dates=inboxEventDates(e);if(date&&!dates.includes(date))return false;
+ const words=inboxNorm(query).split(' ').filter(Boolean);if(!words.length)return true;
+ const fields=[...dates.flatMap(inboxDateTerms),e.type,...notificationText(e)];
+ if(e.a){const a=e.a,m=memberById(a.uid),svc=service(a.service);fields.push(a.name,a.email,a.notes,a.status,statusLabel(a.status),svc?.en,svc?.es,m?.name,m?.email,m?.loginEmail);}
+ if(e.coupon){const r=e.coupon,m=memberById(r.uid);fields.push('eyebrow threading cejas con hilo',r.email,...couponNames(r),m?.email,m?.loginEmail,couponCode(r),couponCode(r).replace(/-/g,''),couponState(r),couponStateLabel(r),'coupon cupón cash card efectivo tarjeta');}
+ const haystack=inboxNorm(fields.filter(v=>v!=null).join(' '));return words.every(w=>haystack.includes(w));
+}
+function resetInboxFilters(){$('ns-inbox-search').value='';$('ns-inbox-date').value='';$('ns-inbox-type').value='all';}
+for(const id of ['ns-inbox-search','ns-inbox-date','ns-inbox-type'])$(id).addEventListener(id==='ns-inbox-search'?'input':'change',()=>{if(owner)renderInbox()});
+$('ns-inbox-clear').addEventListener('click',()=>{resetInboxFilters();renderInbox();$('ns-inbox-search').focus()});
 function renderInbox(){
  const events=notificationEvents(),unread=events.filter(e=>inboxRead[e.key]!==true),count=$('ns-inbox-count');
  count.textContent=String(unread.length);count.hidden=!unread.length;
  $('ns-account-inbox').setAttribute('aria-label',tr('Inbox','Bandeja')+(unread.length?', '+unread.length+' '+tr('unread','sin leer'):''));
  $('ns-account-bookings').setAttribute('aria-pressed',String(accountView==='appointments'));$('ns-account-inbox').setAttribute('aria-pressed',String(accountView==='inbox'));
  if(accountView!=='inbox')return;
+ hide('ns-inbox-filters',!owner);
+ const query=owner?field('ns-inbox-search'):'',date=owner?field('ns-inbox-date'):'',type=owner?field('ns-inbox-type'):'all';
+ $('ns-inbox-search').placeholder=tr('Name, service, date, coupon code','Nombre, servicio, fecha, código de cupón');
+ const filtered=owner?events.filter(e=>inboxEventMatches(e,query,date,type)):events;
+ $('ns-inbox-results').textContent=tr('Showing '+filtered.length+' of '+events.length+' messages','Mostrando '+filtered.length+' de '+events.length+' mensajes');
+ $('ns-inbox-clear').disabled=!query&&!date&&type==='all';
  $('ns-inbox-summary').textContent=unread.length+' '+tr('unread','sin leer')+' · '+events.length+' '+tr('notifications','notificaciones');
  hide('ns-inbox-notice',inboxReady!==false);$('ns-inbox-read-all').disabled=inboxReady!==true||!unread.length||busy;
  const list=$('ns-inbox-list');list.replaceChildren();
  if(!events.length){list.append(el('p',tr('No notifications yet. Appointment updates and rewards will appear here.','Todavía no hay notificaciones. Las actualizaciones y premios aparecerán aquí.')));return;}
- for(const e of events){
+ if(!filtered.length){list.append(el('p',tr('No matching messages. Try a different search or clear your filters.','No hay mensajes que coincidan. Prueba otra búsqueda o borra los filtros.')));return;}
+ for(const e of filtered){
   const a=e.a,unread=inboxRead[e.key]!==true,[title,description,style]=notificationText(e),card=el('article',undefined,'ns-message-card'+(unread?' is-unread':'')),head=el('div',undefined,'ns-message-head'),titleBox=el('div',undefined,'ns-message-title');
   titleBox.append(el('strong',title),el('span',unread?tr('New','Nueva'):tr('Read','Leída'),'ns-tag '+(unread?'pending':'')));head.append(titleBox,el('span',dayLabel(laDate(e.ts))+' · '+timeLabel(e.ts),'ns-message-meta'));card.append(head,el('p',description));
   if(e.type==='coupon'){
@@ -548,13 +581,16 @@ async function claimCoupon(proof){
   // Realtime Database server clock determines the calendar month; the rules
   // independently validate the Pacific month window using server `now`.
   try{const clock=await B.get(B.ref(db,'.info/serverTimeOffset'));offset=Number(clock.val())||0;}catch(e){}
-  const month=monthOf(laDate()),rp=path('couponAwards/'+u.uid+'/'+month);
-  const display=(r,kind)=>({kind,reward:{...r,uid:u.uid,month}});
-  const existing=(await B.get(rp)).val();if(existing)return display(existing,'already');
+  const month=monthOf(laDate()),rp=path('couponAwards/'+u.uid+'/'+month),cooldown=183*86400000;
+  const display=(r,kind,awardMonth=month)=>({kind,reward:{...r,uid:u.uid,month:awardMonth},nextAt:r.awardedAt+cooldown});
+  const recentAward=async()=>{const all=(await B.get(path('couponAwards/'+u.uid))).val()||{};
+   const latest=Object.entries(all).filter(([m,r])=>r&&Number.isFinite(r.awardedAt)&&now()-r.awardedAt<cooldown).sort((a,b)=>b[1].awardedAt-a[1].awardedAt)[0];
+   return latest?display(latest[1],'already',latest[0]):null;};
+  const existing=await recentAward();if(existing)return existing;
   if(auth.currentUser?.uid!==u.uid)return {kind:'signin'};
   const record={rewardId:uuid(),email:u.email,score:proof.score,awardedAt:B.serverTimestamp()};
   const patch={};patch['couponAwards/'+u.uid+'/'+month]=record;patch['couponProofs/'+u.uid+'/'+month]={score:proof.score,steps:proof.steps};
-  try{await B.update(path(),patch);}catch(error){const found=(await B.get(rp)).val();if(found)return display(found,'already');throw error;}
+  try{await B.update(path(),patch);}catch(error){const found=await recentAward();if(found)return found;throw error;}
   const saved=(await B.get(rp)).val();return saved?display(saved,'awarded'):{kind:'unavailable'};
  }catch(e){return {kind:'unavailable'};}
 }
