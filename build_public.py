@@ -90,7 +90,7 @@ def render_page(cat,price_html,photo,alt,offers):
 </script></body></html>'''
 def build():
     OUT.mkdir(exist_ok=True)
-    for name in ('scheduler.css','scheduler.js','scheduler-owner.css','scheduler-owner.js','scheduler-inbox.css','scheduler-inbox.js','category.css','manifest.webmanifest','site-experience.css','site-experience.js'):
+    for name in ('scheduler.css','scheduler.js','scheduler-owner.css','scheduler-owner.js','scheduler-inbox.css','scheduler-inbox.js','category.css','manifest.webmanifest','site-experience.css','site-experience.js','coupon-rewards.js'):
         shutil.copy2(ROOT/name,OUT/name)
     brand=OUT/'brand';brand.mkdir(exist_ok=True)
     assets=json.loads((ROOT/'brand-assets.json').read_text(encoding='utf-8'))
