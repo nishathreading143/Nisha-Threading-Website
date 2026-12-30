@@ -64,3 +64,7 @@ Clients can enter up to 500 characters of optional appointment notes when reques
 ## Owner inbox search
 
 The private owner inbox can filter messages by customer name/email, service, dates, coupon code, message type and unread status. Date filtering matches notification, appointment, and coupon expiry/redemption dates. Search runs locally on the owner-authorized inbox data and does not grant public access.
+
+## Installed website refresh
+
+The header monogram navigates to the home page using a fresh timestamped URL. Each public build stamps its release SHA into the page, the local JavaScript/stylesheets, and public release.json. A foreground check detects a newer published release and displays an optional refresh notice without automatically reloading an active booking or game. The manifest identity and Firebase authentication remain unchanged. Owner accounts have a dedicated Search inbox shortcut and the search field is immediately visible when the inbox is open. No new database permissions are required for these features.
