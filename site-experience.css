@@ -122,3 +122,13 @@ body.nt-game-open{overflow:hidden}
 .nt-coupon-price-pair>div+div{border-left:1px solid #d2b68c}
 .nt-coupon-price-pair strong{font-size:clamp(43px,10vw,65px)}
 .nt-coupon-price-pair .nt-coupon-cash{margin-top:0}
+
+/* The monogram is also a fresh-home navigation control. */
+.nt-home-refresh{position:relative;-webkit-tap-highlight-color:rgba(150,111,61,.12)}
+.nt-refresh-symbol{position:absolute;right:-4px;bottom:-3px;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1px solid #c4a372;background:#fffdfb;color:#7e5b32;font:700 13px/1 var(--sans)}
+.nt-home-refresh:hover .nt-refresh-symbol,.nt-home-refresh:focus-visible .nt-refresh-symbol{background:#f7e7d2}
+.nt-update-notice{border-top:1px solid #e5d3b8;background:#fff5e9;color:#725335;font-size:12px}
+.nt-update-notice[hidden]{display:none!important}
+.nt-update-notice>.container{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:8px}
+.nt-update-notice a{flex-shrink:0;background:#8b663b;color:white;font-size:12px;font-weight:700;border-radius:4px;padding:7px 12px;min-height:34px;display:grid;place-items:center}
+.nt-site-version{font-size:10px;color:#dbc9d0;margin-top:12px}
