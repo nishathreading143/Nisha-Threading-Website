@@ -22,9 +22,10 @@
   if(!dialog.open){if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');}
  }
  function close(){if(dialog.open&&typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}
- function showReward(record,kind){
-  const title=kind==='awarded'?tr('Congratulations, you earned a reward!','¡Felicidades, ganaste un premio!'):kind==='already'?tr('You’ve already won this month','Ya ganaste este mes'):tr('Your Golden Slide reward','Tu premio del rompecabezas dorado');
-  const message=kind==='awarded'?tr('Your $12 cash-only eyebrow threading coupon is saved to your inbox. Nisha has been notified.','Tu cupón de $12 solo en efectivo está guardado en tu buzón. Nisha ha sido notificada.'):kind==='already'?tr('Here is your existing coupon. You can win again next calendar month.','Aquí está tu cupón. Puedes ganar de nuevo el próximo mes calendario.'):tr('Show this coupon at the salon. Nisha will verify its status before redemption.','Muestra este cupón en el salón. Nisha verificará su estado antes de canjearlo.');
+ function showReward(record,kind,nextAt=record.awardedAt+183*86400000){
+  const eligible=new Intl.DateTimeFormat(tr('en-US','es-US'),{dateStyle:'long',timeStyle:'short',timeZone:'America/Los_Angeles'}).format(nextAt);
+  const title=kind==='awarded'?tr('Congratulations, you earned a reward!','¡Felicidades, ganaste un premio!'):kind==='already'?tr('You’ve already earned a reward','Ya ganaste un premio'):tr('Your Golden Slide reward','Tu premio del rompecabezas dorado');
+  const message=kind==='awarded'?tr('Your eyebrow threading coupon ($10 cash or $12 card) is saved to your inbox. Nisha has been notified.','Tu cupón para depilación de cejas ($10 efectivo o $12 tarjeta) está guardado en tu buzón. Nisha ha sido notificada.'):kind==='already'?tr('Here is your most recent coupon. You can win again on '+eligible+' Pacific time.','Aquí está tu cupón más reciente. Puedes ganar de nuevo el '+eligible+' hora del Pacífico.'):tr('Show this coupon at the salon. Nisha will verify its status before redemption.','Muestra este cupón en el salón. Nisha verificará su estado antes de canjearlo.');
   display(title,message,{record});
  }
  async function attempt(){
@@ -34,9 +35,9 @@
   let result;try{result=await window.NishaRewards?.claim(pending.proof);}catch(e){}
   busy=false;
   switch(result?.kind){
-   case 'awarded':case 'already':pending=null;save();showReward(result.reward,result.kind);break;
+   case 'awarded':case 'already':pending=null;save();showReward(result.reward,result.kind,result.nextAt);break;
    case 'signin':case 'verify':
-    display(tr('You solved the puzzle!','¡Resolviste el rompecabezas!'),tr('Sign in with a verified email to claim your $12 cash-only coupon. Your winning puzzle is saved in this tab.','Inicia sesión con un correo verificado para obtener tu cupón de $12 solo en efectivo. Tu partida ganadora está guardada en esta pestaña.'),{signin:true});break;
+    display(tr('You solved the puzzle!','¡Resolviste el rompecabezas!'),tr('Sign in with a verified email to claim your $10 cash / $12 card coupon. Your winning puzzle is saved in this tab.','Inicia sesión con un correo verificado para obtener tu cupón de $10 en efectivo o $12 con tarjeta. Tu partida ganadora está guardada en esta pestaña.'),{signin:true});break;
    case 'owner':case 'inactive':
     pending=null;save();display(tr('Puzzle complete!','¡Rompecabezas completo!'),tr('This reward is available to active, verified customer accounts.','Este premio está disponible para cuentas de clientes activas y verificadas.'));break;
    default:
