@@ -4,7 +4,8 @@ const $=id=>document.getElementById(id), shell=$('ns-shell');
 if(!shell)return;
 const OWNER='nishathreading143@gmail.com',ZONE='America/Los_Angeles',D=900000,HORIZON=60;
 const config={apiKey:'AIzaSyBy9O2lWBVni5UCQzHp6Q5iq4siProujKE',authDomain:'nisha-threading-website.firebaseapp.com',databaseURL:'https://nisha-threading-website-default-rtdb.firebaseio.com',projectId:'nisha-threading-website',storageBucket:'nisha-threading-website.firebasestorage.app',messagingSenderId:'24198526859',appId:'1:24198526859:web:13de5e87f0f4567f20e18e'};
-const services=[...document.querySelectorAll('.price-list li span[data-en]')].map((el,i)=>({id:'s'+String(i).padStart(2,'0'),en:el.dataset.en,es:el.dataset.es,restricted:(i>=22&&i<=29)||i>=38}));
+// Persist stable service IDs across menu changes so previously booked appointments retain the correct services.
+const services=[...document.querySelectorAll('.price-list li span[data-en]')].map((el,i)=>{const id=el.dataset.serviceId||'s'+String(i).padStart(2,'0');return {id,en:el.dataset.en,es:el.dataset.es,restricted:/^s(2[2-9]|3[89]|4[0-2])$/.test(id)}});
 const lang=()=>document.documentElement.lang==='es'?'es':'en',tr=(en,es)=>lang()==='es'?es:en;
 const copy={
  pending:['Pending approval','Pendiente de aprobación'],approved:['Approved','Aprobada'],rejected:['Declined','Rechazada'],cancelled:['Cancelled','Cancelada'],
