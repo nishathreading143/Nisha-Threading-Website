@@ -11,7 +11,7 @@ from xml.etree.ElementTree import Element, SubElement, tostring
 
 ROOT=Path(__file__).resolve().parent
 OUT=ROOT/'_site'
-BASE='https://nishathreading143.github.io/Nisha-Threading-Website/'
+BASE='https://nishathreading.com/'
 BRAND="Nisha's Threading"
 PUBLIC_ASSETS=('scheduler.css','scheduler.js','scheduler-owner.css','scheduler-owner.js','scheduler-inbox.css','scheduler-inbox.js','category.css','manifest.webmanifest','site-experience.css','site-experience.js','coupon-rewards.js','site-refresh.js')
 def build_release():
@@ -161,5 +161,6 @@ def build():
     for url in [BASE]+[category_url(k) for k in CATEGORIES]:
         SubElement(SubElement(sitemap,'url'),'loc').text=url
     (OUT/'sitemap.xml').write_bytes(b'<?xml version="1.0" encoding="UTF-8"?>\n'+tostring(sitemap,encoding='utf-8')+b'\n')
+    (OUT/'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: '+BASE+'sitemap.xml\n',encoding='utf-8')
     print(f'Built {len(panels)} service pages and {count} prices, homepage, brand assets, manifest, and sitemap.')
 if __name__=='__main__':build()
