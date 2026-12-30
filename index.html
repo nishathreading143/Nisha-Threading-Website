@@ -58,7 +58,7 @@
 @media(max-width:420px){.brand{gap:6px}.brand-mark{width:32px;height:32px}.brand-mark i{font-size:23px}.brand-mark b{width:20px;left:6px;bottom:7px}.brand-name{font-size:18px}.brand-sub{font-size:7px;letter-spacing:.08em}.header-inner{gap:6px}.header-actions{gap:5px}.header-signin{padding:6px 8px;font-size:11px}.language,.mobile-menu-btn{padding:7px 8px}}
 @media(max-width:360px){.container.header-inner{width:calc(100% - 20px)}.brand-mark{width:30px;height:30px}.brand-name{font-size:16px}.brand-sub{font-size:6.5px}.header-signin{padding:6px}.header-actions{gap:4px}.language,.mobile-menu-btn{padding:6px}.header-inner{gap:5px}}
 </style>
-<link rel="stylesheet" href="scheduler-inbox.css?v=1">
+<link rel="stylesheet" href="scheduler-inbox.css?v=4">
 <link rel="stylesheet" href="site-experience.css?v=2">
 
 <style>
@@ -107,7 +107,7 @@
   <div class="service-content">
     <div class="service-title"><span class="service-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d='M2 9Q12 21 22 9M5 12l-2 4M9 15l-1 5M15 15l1 5M19 12l2 4'/></svg></span><h3 id="lashes-title" data-en="Eyelashes" data-es="Pestañas">Eyelashes</h3></div>
     <p class="service-description" data-en="Enhance your eyes with your preferred lash look." data-es="Realza tu mirada con tu estilo de pestañas favorito.">Enhance your eyes with your preferred lash look.</p>
-    <ul class="price-list"><li><span data-service-id="s15" data-en="Basic eyelashes" data-es="Pestañas básicas">Basic eyelashes</span><strong>$80</strong></li><li><span data-service-id="s16" data-en="Hybrid lash extensions" data-es="Extensiones de pestañas híbridas">Hybrid lash extensions</span><strong>$120</strong></li><li><span data-service-id="s17" data-en="Volume lash extensions" data-es="Extensiones de pestañas de volumen">Volume lash extensions</span><strong>$120</strong></li><li><span data-service-id="s18" data-en="Mega volume lash extensions" data-es="Extensiones de pestañas de megavolumen">Mega volume lash extensions</span><strong>$120</strong></li><li><span data-service-id="s19" data-en="Wispy lash extensions" data-es="Extensiones de pestañas con efecto wispy">Wispy lash extensions</span><strong>$120</strong></li><li><span data-service-id="s20" data-en="Cat-eye lash extensions" data-es="Extensiones de pestañas efecto ojo de gato">Cat-eye lash extensions</span><strong>$120</strong></li><li><span data-service-id="s21" data-en="All other eyelash styles" data-es="Otros estilos de pestañas">All other eyelash styles</span><strong>$120</strong></li></ul>
+    <ul class="price-list"><li><span data-service-id="s15" data-en="Basic eyelashes" data-es="Pestañas básicas">Basic eyelashes</span><strong>$80</strong></li><li><span data-service-id="s16" data-en="Hybrid lash extensions" data-es="Extensiones de pestañas híbridas">Hybrid lash extensions</span><strong>$120</strong></li><li><span data-service-id="s17" data-en="Volume lash extensions" data-es="Extensiones de pestañas de volumen">Volume lash extensions</span><strong>$120</strong></li><li><span data-service-id="s18" data-en="Mega volume lash extensions" data-es="Extensiones de pestañas de megavolumen">Mega volume lash extensions</span><strong>$120</strong></li><li><span data-service-id="s19" data-en="Wispy lash extensions" data-es="Extensiones de pestañas con efecto wispy">Wispy lash extensions</span><strong>$120</strong></li><li><span data-service-id="s20" data-en="Cat-eye lash extensions" data-es="Extensiones de pestañas efecto ojo de gato">Cat-eye lash extensions</span><strong>$120</strong></li><li><span data-service-id="s47" data-en="Eyelash lifting" data-es="Lifting de pestañas">Eyelash lifting</span><strong>$70</strong></li><li><span data-service-id="s48" data-en="Combo: Eyelash lifting + tinting" data-es="Combo: lifting y tinte de pestañas">Combo: Eyelash lifting + tinting</span><strong>$100</strong></li><li><span data-service-id="s21" data-en="All other eyelash styles" data-es="Otros estilos de pestañas">All other eyelash styles</span><strong>$120</strong></li></ul>
     <a class="service-detail-link" href="services/eyelash-extensions/"><span data-en="Explore eyelash services" data-es="Explorar servicios de pestañas">Explore eyelash services</span><span aria-hidden="true">↗</span></a>
     <a class="back" href="#service-menu"><span data-en="Back to services" data-es="Volver a servicios">Back to services</span> <span aria-hidden="true">↑</span></a>
   </div>
@@ -193,6 +193,8 @@
           <div id="ns-selected-date" class="ns-date-label"></div>
           <div class="ns-slots" id="ns-slots" role="group" aria-label="Available appointment times"></div>
           <label><span data-en="Your name" data-es="Tu nombre">Your name</span><input id="ns-name" type="text" autocomplete="name" required minlength="2" maxlength="80"></label>
+          <label class="ns-notes-field"><span data-en="Appointment notes (optional)" data-es="Notas de la cita (opcional)">Appointment notes (optional)</span><textarea id="ns-notes" rows="4" maxlength="500" aria-describedby="ns-notes-help ns-notes-count"></textarea></label>
+          <div class="ns-notes-meta"><small id="ns-notes-help" data-en="Tell Nisha about your preferences, desired look, or special requests. Only you and Nisha can see this. Do not include payment details or passwords." data-es="Cuéntale a Nisha tus preferencias, el estilo deseado o solicitudes especiales. Solo tú y Nisha pueden verlo. No incluyas datos de pago ni contraseñas.">Tell Nisha about your preferences, desired look, or special requests. Only you and Nisha can see this. Do not include payment details or passwords.</small><small id="ns-notes-count" aria-live="polite">0 / 500</small></div>
           <button type="submit" class="ns-primary" id="ns-submit" disabled data-en="Send appointment request" data-es="Enviar solicitud de cita">Send appointment request</button>
           <small data-en="Your selected time is held while Nisha reviews your request. A request is not a confirmed appointment until approved." data-es="Tu hora se reserva mientras Nisha revisa tu solicitud. La cita no se confirma hasta que se apruebe.">Your selected time is held while Nisha reviews your request. A request is not a confirmed appointment until approved.</small>
         </form>
@@ -337,6 +339,6 @@ langButton.addEventListener('click',()=>setLanguage(language==='en'?'es':'en'));
 document.querySelectorAll('.photo img').forEach(img=>{const fail=()=>img.classList.add('failed');img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail()});
 </script>
 <script defer src="site-experience.js?v=2"></script>
-<script defer src="scheduler-inbox.js?v=3"></script>
+<script defer src="scheduler-inbox.js?v=4"></script>
 <script defer src="coupon-rewards.js?v=1"></script>
 </body></html>
