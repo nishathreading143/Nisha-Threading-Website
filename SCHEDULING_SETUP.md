@@ -48,3 +48,11 @@ Google Voice is appropriate for interactive texting, not a programmatic outbound
 - The design assumes one appointment at a time across all salon services. There is a 10-second per-account reservation throttle; verified members only. Rate limits and Firebase Spark quotas still apply.
 - The proposed rules must be installed and verified before appointments are opened. Website login and availability are unavailable until Firebase access is configured; email alerts are unavailable until the Apps Script is authorized and the test succeeds.
 - Payments and text alerts have deliberately not been integrated.
+
+## Golden Slide coupon rewards
+
+Publish the complete latest `database.rules.json` to the existing Firebase Realtime Database project's Rules tab to activate the feature. No paid Firebase plan or new authentication provider is needed. Only active verified customer accounts (not the owner) can claim one coupon per Pacific calendar month. Upon successful verification of a legal 3×3 solution in 1–100 moves, the database atomically stores an immutable award and its move proof. The award automatically appears in the customer and owner inboxes. The coupon is valid for 30 days from recorded award; it is for $12 cash-only eyebrow threading. The owner may mark a coupon redeemed once, within its validity window. Confirm the customer's identity and code before accepting payment. Guest players can sign in and verify their address to claim a pending win within the same tab.
+
+The rules enforce legal moves, not whether a human rather than an automated solver made them. Monthly limitations apply to verified accounts, not to real-world identity. Rule month windows are currently defined through December 2041; extend them before 2042. The challenge boards in `coupon-challenge-data.json`, `site-experience.js` and the database rules must remain in sync. Run `coupon-rules.test.mjs` against the Firebase Database emulator to test the reward rules. Existing appointment tests remain in `rules.test.mjs`.
+
+Email verification now opens a sending dialog, followed by a confirmation and prominent Spam/Junk reminder after Firebase accepts the request. This does not guarantee that the email provider will deliver the message to the primary inbox.
