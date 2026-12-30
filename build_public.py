@@ -32,6 +32,7 @@ CATEGORIES={
 'Take time for yourself with basic, deep cleansing, hydrating, anti-aging or brightening facials. Explore the facial menu and prices.',
 'Dedica tiempo a ti con faciales básicos, de limpieza profunda, hidratantes, antiedad e iluminadores. Explora el menú y los precios.')
 }
+CATEGORIES={k:CATEGORIES[k] for k in ('threading','permanent','lashes','facials','waxing','hair')}
 e=html.escape
 def translated(tag,en,es,attrs=''):
     return f'<{tag} {attrs} data-en="{e(en)}" data-es="{e(es)}">{e(en)}</{tag}>'
