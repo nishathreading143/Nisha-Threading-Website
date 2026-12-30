@@ -164,3 +164,14 @@
 .ns-venue-panel textarea:focus{outline:2px solid #ab854e;outline-offset:1px}
 .ns-venue-panel button:disabled,.ns-account-nav button:disabled{opacity:.5}
 @media(max-width:760px){.ns-inbox-head{align-items:start}.ns-message-card{padding:12px}.ns-arrival{padding:11px}.ns-account-nav button{flex:1}.ns-venue-panel{padding:11px}}
+
+/* Private appointment notes */
+.ns-notes-field{margin-top:13px}
+.ns-notes-field textarea{width:100%;min-height:108px;box-sizing:border-box;border:1px solid #dec9ce;border-radius:6px;padding:10px 12px;resize:vertical;font:inherit;font-size:16px;line-height:1.45;color:var(--ink);background:#fffdfb}
+.ns-notes-field textarea:focus{outline:2px solid #ab854e;outline-offset:1px}
+.ns-notes-meta{display:flex;align-items:flex-start;gap:12px;justify-content:space-between;color:var(--muted);margin-top:4px}
+.ns-notes-meta small{font-size:11px;line-height:1.4}
+#ns-notes-count{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ns-appointment-notes{border-left:3px solid #b28c54;background:#fff5f5;padding:10px 12px;border-radius:4px;display:grid;gap:4px;margin-top:5px;min-width:0}
+.ns-appointment-notes strong{font-size:12px;color:#735438}
+.ns-appointment-notes p{font-size:13px;line-height:1.5;margin:0;color:#45353a;white-space:pre-wrap;overflow-wrap:anywhere}
