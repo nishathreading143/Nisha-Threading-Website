@@ -116,3 +116,9 @@ body.nt-game-open{overflow:hidden}
 @media(max-width:480px){.nt-coupon-shell{padding:18px 14px}.nt-coupon-heading{font-size:29px}.nt-coupon-frame{padding:14px 12px}.nt-coupon-logo{width:62px;height:62px}.nt-coupon-brand{font-size:27px}.nt-coupon-actions button{flex:1}.nt-coupon-terms{font-size:10px}}
 
 .nt-coupon-recipient{max-width:100%;overflow-wrap:anywhere;font-size:11px;color:#725358;margin-top:5px}
+
+.nt-coupon-price-pair{width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;margin-top:5px}
+.nt-coupon-price-pair>div{display:grid;justify-items:center;gap:5px}
+.nt-coupon-price-pair>div+div{border-left:1px solid #d2b68c}
+.nt-coupon-price-pair strong{font-size:clamp(43px,10vw,65px)}
+.nt-coupon-price-pair .nt-coupon-cash{margin-top:0}
