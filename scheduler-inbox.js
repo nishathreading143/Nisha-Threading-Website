@@ -60,6 +60,7 @@ function stopWatch(){unsubs.forEach(unsub=>{try{unsub()}catch{}});unsubs=[];}
 function watch(p,cb){unsubs.push(B.onValue(p,s=>{cb(s.val()||{});},()=>msg('Calendar access is unavailable. Please sign in again or try later.','El calendario no está disponible. Inicia sesión de nuevo o inténtalo más tarde.','error')));}
 function handleUser(u){
  const label=$('header-signin-label');if(label){label.dataset.en=u?'My account':'Sign in';label.dataset.es=u?'Mi cuenta':'Entrar';label.textContent=label.dataset[lang()];}
+ if(user?.uid!==u?.uid){$('ns-notes').value='';updateNotesCount();}
  stopWatch();user=u;owner=!!(u&&u.emailVerified&&u.email===OWNER);requests={};slots={};closed={};selectedSlot=null;busy=false;members={};memberProfile=null;directoryReady=null;memberEditId=null;manualEditId=null;shell.classList.toggle('is-owner',owner);hide('ns-member-form');hide('ns-manual-form');inboxRead={};inboxReady=null;couponAwards={};couponReady=null;venue=null;venueReady=null;venueLoaded=false;accountView='appointments';hide('ns-account-nav');hide('ns-inbox');['ns-inbox-list','ns-my-list','ns-owner-list','ns-pending-list','ns-directory-list','ns-admin-grid','ns-manual-contact','ns-manual-time'].forEach(id=>$(id).replaceChildren());['ns-venue-address','ns-venue-directions','ns-venue-phone','ns-manual-name','ns-manual-email','ns-member-name','ns-member-email','ns-member-phone','ns-name'].forEach(id=>$(id).value='');['ns-member-login','ns-manual-note','ns-user','ns-owner-summary','ns-directory-count','ns-inbox-summary'].forEach(id=>$(id).textContent='');
  hide('ns-auth-panel',!!u||!ready);hide('ns-account',!u);hide('ns-verify',!u||u.emailVerified);hide('ns-member',true);hide('ns-owner',true);
  if(!u){msg(open?'Sign in or create an account to request an appointment.':'Online requests are not open yet. Owner sign-in is available.',open?'Inicia sesión o crea una cuenta para solicitar una cita.':'Las solicitudes todavía no están abiertas. La propietaria puede iniciar sesión.');return;}
@@ -130,11 +131,21 @@ function dayGrid(){
   x.disabled=!ok;x.setAttribute('aria-label',dayLabel(date)+(ok?', '+tr('available','disponible'):', '+tr('unavailable','no disponible')));x.setAttribute('aria-pressed',String(date===selectedDate));grid.append(x);
  }
 }
+function updateNotesCount(){$('ns-notes-count').textContent=$('ns-notes').value.length+' / 500';}
+$('ns-notes').addEventListener('input',updateNotesCount);
+function appointmentNotes(a){
+ if(typeof a.notes!=='string'||!a.notes.trim())return null;
+ const box=el('div',undefined,'ns-appointment-notes');
+ box.append(el('strong',tr('Customer’s appointment notes','Notas de la cita del cliente')),el('p',a.notes));
+ return box;
+}
+function appendNotes(card,a){const notes=appointmentNotes(a);if(notes)card.append(notes);}
 function appointmentCard(a,admin=false){
  const card=el('div',undefined,'ns-appt'),head=el('div',undefined,'ns-appt-head');head.append(el('strong',serviceLabel(a.service)),el('span',statusLabel(a.status),'ns-tag '+a.status));card.append(head);
  card.append(el('div',dayLabel(a.date)+' · '+timeLabel(a.start)+' – '+timeLabel(a.start+a.duration*60000)+' · '+a.duration+' '+tr('min','min')));
  card.id='ns-appt-'+a.id;card.tabIndex=-1;
  if(admin)card.append(el('small',a.name+(a.email?' · '+a.email:'')));
+ appendNotes(card,a);
  if(!admin&&a.status==='approved'&&a.location)card.append(displayArrival(a.location));
  if(!admin&&inboxReady===true&&isActive(a)&&a.start>now()){const cancel=btn(tr('Cancel appointment','Cancelar cita'),'ns-secondary',()=>ownCancellation(a));cancel.disabled=busy;card.append(cancel);}
  if(admin&&isActive(a)){
@@ -357,7 +368,7 @@ function renderOwner(){
  const list=$('ns-owner-list');list.replaceChildren();if(!day.length)list.append(el('p',tr('No appointments on this date.','No hay citas en esta fecha.')));else day.forEach(a=>list.append(appointmentCard(a,true)));
  const pending=$('ns-pending-list');pending.replaceChildren();const listP=allRequests().filter(a=>a.status==='pending');
  if(!listP.length)pending.append(el('p',tr('No pending requests.','No hay solicitudes pendientes.')));
- else listP.forEach(a=>{const c=el('div',undefined,'ns-appt');c.append(el('strong',dayLabel(a.date)+' · '+timeLabel(a.start)+' · '+serviceLabel(a.service)),el('small',a.name));c.append(btn(tr('Review on calendar','Revisar en el calendario'),'ns-secondary',()=>highlightBooking(a.date,a.id)));pending.append(c);});
+ else listP.forEach(a=>{const c=el('div',undefined,'ns-appt');c.append(el('strong',dayLabel(a.date)+' · '+timeLabel(a.start)+' · '+serviceLabel(a.service)),el('small',a.name));appendNotes(c,a);c.append(btn(tr('Review on calendar','Revisar en el calendario'),'ns-secondary',()=>highlightBooking(a.date,a.id)));pending.append(c);});
 }
 $('ns-tab-calendar').addEventListener('click',()=>switchOwnerTab('calendar'));$('ns-tab-members').addEventListener('click',()=>switchOwnerTab('members'));
 document.querySelectorAll('.ns-view-switch [data-view]').forEach(b=>b.addEventListener('click',()=>{adminView=b.dataset.view;renderOwner();}));
@@ -457,7 +468,7 @@ function renderInbox(){
    if(unread){const mark=btn(tr('Mark as read','Marcar como leída'),'ns-secondary',()=>markInboxRead([e.key]));mark.disabled=busy||inboxReady!==true;actions.append(mark);}
    card.append(actions);list.append(card);continue;
   }
-  const detail=el('div',undefined,'ns-message-detail');detail.append(el('strong',serviceLabel(a.service)),el('span',dayLabel(a.date)+' · '+timeLabel(a.start)+' – '+timeLabel(a.start+a.duration*60000)),el('span',a.duration+' '+tr('minutes','minutos')+' · '+statusLabel(a.status)));card.append(detail);
+  const detail=el('div',undefined,'ns-message-detail');detail.append(el('strong',serviceLabel(a.service)),el('span',dayLabel(a.date)+' · '+timeLabel(a.start)+' – '+timeLabel(a.start+a.duration*60000)),el('span',a.duration+' '+tr('minutes','minutos')+' · '+statusLabel(a.status)));card.append(detail);appendNotes(card,a);
   if(!owner&&(e.type==='approved'||e.type==='updated')){
    if(a.status==='approved'&&a.location)card.append(displayArrival(a.location));
    else if(a.status==='approved')card.append(el('p',tr('Private arrival details are not available yet. Please check back after Nisha saves them.','Las indicaciones privadas aún no están disponibles. Consulta cuando Nisha las guarde.')));
@@ -585,8 +596,8 @@ $('ns-refresh-verify').addEventListener('click',()=>act(async()=>{await A.reload
 $('ns-logout').addEventListener('click',()=>act(()=>A.signOut(auth)));
 $('ns-service').addEventListener('change',()=>{selectedSlot=null;renderMember();});
 $('ns-prev').addEventListener('click',()=>{month=monthAdd(month,-1);dayGrid();});$('ns-next').addEventListener('click',()=>{month=monthAdd(month,1);dayGrid();});
-$('ns-request').addEventListener('submit',e=>{e.preventDefault();if(!user?.emailVerified||!selectedSlot||!available(selectedDate,field('ns-service')).some(s=>s.start===selectedSlot))return;const date=selectedDate,start=selectedSlot,code=field('ns-service'),name=field('ns-name').trim().replace(/\s+/g,' '),id=uuid();if(name.length<2){$('ns-name').focus();return;}
- act(async()=>{const stamp=B.serverTimestamp(),u={};u['requests/'+id]={uid:user.uid,email:user.email,name,service:code,date,start,duration:15,status:'pending',createdAt:stamp,updatedAt:stamp};u['slots/'+date+'/'+start+'/hold']=id;u['memberRate/'+user.uid]={id,at:stamp};await B.update(path(),u);selectedSlot=null;},'Request received. Your time is held, pending Nisha’s approval.','Solicitud recibida. Tu hora queda reservada, pendiente de aprobación de Nisha.');
+$('ns-request').addEventListener('submit',e=>{e.preventDefault();if(!user?.emailVerified||!selectedSlot||!available(selectedDate,field('ns-service')).some(s=>s.start===selectedSlot))return;const date=selectedDate,start=selectedSlot,code=field('ns-service'),name=field('ns-name').trim().replace(/\s+/g,' '),id=uuid(),notes=field('ns-notes').trim();if(name.length<2){$('ns-name').focus();return;}if(notes.length>500){$('ns-notes').focus();return;}
+ act(async()=>{const stamp=B.serverTimestamp(),u={};u['requests/'+id]={uid:user.uid,email:user.email,name,service:code,date,start,duration:15,status:'pending',createdAt:stamp,updatedAt:stamp,...(notes?{notes}:{})};u['slots/'+date+'/'+start+'/hold']=id;u['memberRate/'+user.uid]={id,at:stamp};await B.update(path(),u);selectedSlot=null;$('ns-notes').value='';updateNotesCount();},'Request received. Your time is held, pending Nisha’s approval.','Solicitud recibida. Tu hora queda reservada, pendiente de aprobación de Nisha.');
 });
 $('ns-publish').addEventListener('click',()=>{if(!owner)return;act(async()=>{
  const old=(await B.get(path('slots'))).val()||{},today=laDate();let updates={};
