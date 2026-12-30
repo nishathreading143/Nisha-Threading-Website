@@ -175,3 +175,12 @@
 .ns-appointment-notes{border-left:3px solid #b28c54;background:#fff5f5;padding:10px 12px;border-radius:4px;display:grid;gap:4px;margin-top:5px;min-width:0}
 .ns-appointment-notes strong{font-size:12px;color:#735438}
 .ns-appointment-notes p{font-size:13px;line-height:1.5;margin:0;color:#45353a;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.ns-inbox-filters{display:grid;grid-template-columns:minmax(190px,2fr) minmax(135px,1fr) minmax(135px,1fr) auto;align-items:end;gap:10px 12px;margin:0 0 13px;padding:14px;background:#fff9f8;border:1px solid #eadbda;border-radius:9px}
+.ns-inbox-filters[hidden]{display:none}
+.ns-inbox-filters label{min-width:0;margin:0}
+.ns-inbox-filters input,.ns-inbox-filters select{width:100%;font-size:16px;min-height:42px;background:#fff}
+.ns-inbox-filters button{min-height:42px;white-space:nowrap}
+.ns-inbox-results{grid-column:1/-1;font-size:12px;color:var(--muted);margin:0}
+@media(max-width:850px){.ns-inbox-filters{grid-template-columns:1fr 1fr}.ns-inbox-search{grid-column:1/-1}.ns-inbox-filters button{grid-column:1/-1;justify-self:start}}
+@media(max-width:390px){.ns-inbox-filters{grid-template-columns:1fr}.ns-inbox-filters button,.ns-inbox-search{grid-column:1}}
