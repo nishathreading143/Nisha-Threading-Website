@@ -31,6 +31,20 @@ for y in range(2026,2042):
         clauses.append(f"($month === '{y:04}-{m:02}' && now >= {month_start(y,m)} && now < {month_start(nY,nM)})")
     years.append('('+' || '.join(clauses)+')')
 monthValid='('+' || '.join(years)+')'
+# A rolling 183-day waiting period. Check all historical month-keyed awards,
+# including existing awards from the earlier monthly promotion. Time bounds
+# short-circuit irrelevant years/months so only recent entries are inspected.
+COOLDOWN=183*86400000
+cooldown_years=[]
+for y in range(2026,2042):
+    clauses=[]
+    for m in range(1,13):
+        nY,nM=(y+1,1) if m==12 else (y,m+1)
+        node=f"data.parent().child('{y:04}-{m:02}')"
+        clauses.append(f"(now < {month_start(y,m)} || now >= {month_start(nY,nM)+COOLDOWN} || !{node}.exists() || {node}.child('awardedAt').val() <= now - {COOLDOWN})")
+    cooldown_years.append(f"(now < {month_start(y,1)} || now >= {month_start(y+1,1)+COOLDOWN} || ("+' && '.join(clauses)+"))")
+cooldownValid='('+' && '.join(cooldown_years)+')'
+
 uuid="/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/"
 claim_root="newData.parent().parent().parent().child('couponAwards').child($uid).child($month)"
 proof_root="newData.parent().parent().parent().child('couponProofs').child($uid).child($month)"
@@ -40,7 +54,7 @@ score="newData.child('score').val()"
 award="newData.child('awardedAt').val()"
 rule_int=lambda s,lo,hi:f"{s}.isNumber() && {s}.val() % 1 === 0 && {s}.val() >= {lo} && {s}.val() <= {hi}"
 claim={
- ".write":f"{member} && !data.exists() && newData.exists() && !{priorProof}.exists() && {proof_root}.exists() && newData.child('email').val() === auth.token.email && {award} >= now - 10000 && {award} <= now && !newData.child('redeemedAt').exists() && {monthValid}",
+ ".write":f"{member} && !data.exists() && newData.exists() && !{priorProof}.exists() && {proof_root}.exists() && newData.child('email').val() === auth.token.email && {award} >= now - 10000 && {award} <= now && !newData.child('redeemedAt').exists() && {monthValid} && {cooldownValid}",
  ".validate":f"newData.hasChildren(['rewardId','email','score','awardedAt']) && {proof_root}.child('score').val() === {score}",
  "rewardId":{".validate":f"newData.isString() && newData.val().matches({uuid})"},
  "email":{".validate":"newData.isString() && newData.val().length > 0 && newData.val().length <= 254"},
