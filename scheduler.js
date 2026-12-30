@@ -60,7 +60,7 @@ function handleUser(u){
  hide('ns-auth-panel',!!u||!ready);hide('ns-account',!u);hide('ns-verify',!u||u.emailVerified);hide('ns-member',true);hide('ns-owner',true);
  if(!u){msg(open?'Sign in or create an account to request an appointment.':'Online requests are not open yet. Owner sign-in is available.',open?'Inicia sesión o crea una cuenta para solicitar una cita.':'Las solicitudes todavía no están abiertas. La propietaria puede iniciar sesión.');return;}
  $('ns-user').textContent=u.email||tr('Signed in','Sesión iniciada');
- if(!u.emailVerified){msg('Check your inbox and verify your email to continue.','Revisa tu correo y verifica tu dirección para continuar.');return;}
+ if(!u.emailVerified){msg('Send or resend a verification email to the address shown above. Check Spam if it does not arrive.','Envía o reenvía el correo de verificación a la dirección indicada. Revisa el correo no deseado si no llega.');return;}
  if(!visible)return;
  clearMsg();
  if(owner){hide('ns-owner',false);$('ns-owner-date').value=$('ns-owner-date').value||laDate();}
@@ -72,13 +72,29 @@ function handleUser(u){
  watch(q,val=>{requests=val;render();});
  render();
 }
-function withBusy(cond){busy=cond;['ns-publish','ns-toggle','ns-close-day','ns-create','ns-reset'].forEach(id=>$(id).disabled=cond);if(visible&&user?.emailVerified)render();}
+function withBusy(cond){busy=cond;['ns-publish','ns-toggle','ns-close-day','ns-create','ns-reset','ns-send-verify','ns-refresh-verify'].forEach(id=>$(id).disabled=cond);if(visible&&user?.emailVerified)render();}
 async function act(task,successEn,successEs){
  if(busy)return;withBusy(true);clearMsg();
  try{await task();if(successEn)msg(successEn,successEs,'success');}
  catch(e){
  const code=String(e?.code||'');
- if(code.startsWith('auth/'))msg(code==='auth/invalid-credential'||code==='auth/wrong-password'||code==='auth/user-not-found'?'Sign-in failed. Check your email and password or reset your password.':'Account action could not be completed. Check your email, password or connection and try again.',code==='auth/invalid-credential'||code==='auth/wrong-password'||code==='auth/user-not-found'?'No se pudo iniciar sesión. Revisa tu correo y contraseña o restablece tu contraseña.':'No se pudo completar la acción de la cuenta. Revisa el correo, contraseña o conexión e inténtalo de nuevo.','error');
+ if(code.startsWith('auth/')){
+ const messages={
+ 'auth/invalid-credential':['Sign-in failed. Check your email and password or reset your password.','No se pudo iniciar sesión. Revisa tu correo y contraseña o restablece tu contraseña.'],
+ 'auth/wrong-password':['Sign-in failed. Check your password or reset it.','No se pudo iniciar sesión. Revisa o restablece la contraseña.'],
+ 'auth/user-not-found':['Sign-in failed. Check your email and password or create an account.','No se pudo iniciar sesión. Revisa tu correo y contraseña o crea una cuenta.'],
+ 'auth/email-already-in-use':['An account already exists for this address. Sign in or reset your password.','Ya hay una cuenta para este correo. Inicia sesión o restablece la contraseña.'],
+ 'auth/too-many-requests':['Firebase has temporarily limited repeated requests. Please wait before trying again.','Firebase limitó temporalmente las solicitudes repetidas. Espera antes de intentarlo otra vez.'],
+ 'auth/quota-exceeded':['Firebase email quota has been reached. Please try again later or contact the salon.','Se alcanzó el límite de correo de Firebase. Inténtalo más tarde o contacta al salón.'],
+ 'auth/network-request-failed':['Could not reach Firebase. Check your connection and retry.','No se pudo conectar con Firebase. Revisa tu conexión e inténtalo de nuevo.'],
+ 'auth/unauthorized-domain':['This website domain is not authorized in Firebase Authentication. Please contact the salon.','Este dominio no está autorizado en Firebase Authentication. Contacta al salón.'],
+ 'auth/operation-not-allowed':['This account action is not enabled in Firebase Authentication. Please contact the salon.','Esta acción no está habilitada en Firebase Authentication. Contacta al salón.'],
+ 'auth/requires-recent-login':['Please sign out and sign in again, then retry.','Cierra sesión e inicia sesión de nuevo para intentarlo otra vez.'],
+ 'auth/user-token-expired':['Your sign-in session expired. Please sign in again.','Tu sesión caducó. Inicia sesión nuevamente.'],
+ 'auth/invalid-email':['Check that your email address is spelled correctly.','Comprueba que tu correo esté escrito correctamente.']
+ };const detail=messages[code]||['Firebase could not complete the account action. Please retry or share this error with the salon.','Firebase no pudo completar la acción. Inténtalo de nuevo o comparte este error con el salón.'];
+ msg(detail[0]+' ('+code+')',detail[1]+' ('+code+')','error');
+ }
  else msg('Unable to complete the action. The slot may have changed, or the calendar may not be activated. Refresh the calendar and try again.','No se pudo completar. Es posible que el horario haya cambiado o que el calendario no esté activado. Actualiza e inténtalo de nuevo.','error');
  }
  finally{withBusy(false);}
@@ -160,9 +176,9 @@ $('ns-open').addEventListener('click',()=>openPanel(false));
 $('header-signin')?.addEventListener('click',e=>{e.preventDefault();openPanel(true);});
 $('ns-close').addEventListener('click',()=>{visible=false;shell.hidden=true;stopWatch();$('ns-open').setAttribute('aria-expanded','false');lastOpener?.focus({preventScroll:true});});
 $('ns-auth-form').addEventListener('submit',e=>{e.preventDefault();act(async()=>{await A.signInWithEmailAndPassword(auth,field('ns-email').trim(),field('ns-password'));$('ns-password').value='';});});
-$('ns-create').addEventListener('click',()=>{const form=$('ns-auth-form');if(!form.reportValidity())return;if(field('ns-password').length<8){msg('Use at least eight characters for your new password.','Usa al menos ocho caracteres en tu contraseña.','error');return;}act(async()=>{const c=await A.createUserWithEmailAndPassword(auth,field('ns-email').trim(),field('ns-password'));$('ns-password').value='';await A.sendEmailVerification(c.user);},'Check your inbox for the verification link.','Busca el enlace de verificación en tu correo.');});
+$('ns-create').addEventListener('click',()=>{const form=$('ns-auth-form');if(!form.reportValidity())return;if(field('ns-password').length<8){msg('Use at least eight characters for your new password.','Usa al menos ocho caracteres en tu contraseña.','error');return;}act(async()=>{const c=await A.createUserWithEmailAndPassword(auth,field('ns-email').trim(),field('ns-password'));$('ns-password').value='';await A.sendEmailVerification(c.user);},'Verification email requested successfully. Check your inbox and Spam. If no message arrives, use Send / resend verification email.','Se solicitó correctamente el correo de verificación. Revisa tu bandeja y el correo no deseado. Si no llega, usa Enviar / reenviar correo de verificación.');});
 $('ns-reset').addEventListener('click',()=>{if(!$('ns-email').reportValidity())return;act(async()=>{try{await A.sendPasswordResetEmail(auth,field('ns-email').trim());}catch(e){if(e.code!=='auth/user-not-found')throw e;}},'If the email is registered, you will receive a reset link.','Si el correo está registrado, recibirás un enlace.');});
-$('ns-send-verify').addEventListener('click',()=>act(()=>A.sendEmailVerification(auth.currentUser),'Verification email sent.','Correo de verificación enviado.'));
+$('ns-send-verify').addEventListener('click',()=>act(()=>A.sendEmailVerification(auth.currentUser),'Firebase accepted the verification email request. Look in your inbox and Spam for the link.','Firebase aceptó la solicitud. Busca el enlace en tu bandeja y en el correo no deseado.'));
 $('ns-refresh-verify').addEventListener('click',()=>act(async()=>{await A.reload(auth.currentUser);await auth.currentUser.getIdToken(true);handleUser(auth.currentUser);}));
 $('ns-logout').addEventListener('click',()=>act(()=>A.signOut(auth)));
 $('ns-service').addEventListener('change',()=>{selectedSlot=null;renderMember();});
