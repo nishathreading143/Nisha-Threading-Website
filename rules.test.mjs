@@ -136,6 +136,18 @@ try{
  const oStamp=serverTimestamp(),oStart=start+2700000;
  await assertSucceeds(update(root(owner),{['requests/'+idOther]:{uid:'f',email:'f@example.test',name:'F Customer',service:'s00',date:date5,start:oStart,duration:30,status:'approved',source:'manual',createdAt:oStamp,updatedAt:oStamp,approvedAt:oStamp,location:venue},['slots/'+date5+'/'+oStart+'/hold']:idOther,['slots/'+date5+'/'+(oStart+900000)+'/hold']:idOther}));
  const oCancel=serverTimestamp();await assertSucceeds(update(root(owner),{['requests/'+idOther+'/status']:'cancelled',['requests/'+idOther+'/cancelledAt']:oCancel,['requests/'+idOther+'/cancelledBy']:'owner',['requests/'+idOther+'/updatedAt']:oCancel,['requests/'+idOther+'/location']:null,['slots/'+date5+'/'+oStart+'/hold']:null,['slots/'+date5+'/'+(oStart+900000)+'/hold']:null}));
+ // New brow services must book as their own stable IDs, without expanding the Monday category.
+ const newDate='2030-01-09',browSlots={};
+ for(let i=0;i<4;i++)browSlots['slots/'+newDate+'/'+(start+i*900000)]={start:start+i*900000,minute:600+i*15,allow:'all'};
+ await assertSucceeds(update(root(owner),browSlots));
+ for(const [i,service] of ['s43','s44','s45'].entries()){
+   const uid='newbrow'+i,customer=env.authenticatedContext(uid,{email:uid+'@example.test',email_verified:true}).database(),id=makeId(31+i);
+   await assertFails(create(customer,uid,id,mon,start,service));
+   await assertFails(create(customer,uid,id,newDate,start+3*900000,'s46'));
+   await assertSucceeds(create(customer,uid,id,newDate,start+i*900000,service));
+   assert.equal((await get(ref(customer,base+'/requests/'+id+'/service'))).val(),service);
+ }
+ console.log('PASS: three new brow services, individual IDs, unchanged Monday restrictions, unknown IDs rejected.');
  console.log('PASS: private venue, approval snapshot, durable inbox receipt privacy, member and owner cancellation, release of slots, and forged-event rejection.');
  console.log('PASS: verified identities, calendar privacy, atomic claim, overlap prevention, owner-only approval, duration edits, rejection/cancellation, Monday restrictions, throttling and closed days.');
 }finally{await env.cleanup();}
