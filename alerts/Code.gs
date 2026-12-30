@@ -19,7 +19,7 @@ function firebaseRead(path, query) {
 // Run once. This verifies Firebase access, initializes a watermark for new requests,
 // and installs one 5-minute trigger. Re-running will not reset existing progress.
 function setupAppointmentAlerts() {
-  firebaseRead('schedulerV1/config');
+  firebaseRead('schedulerV1/requests', 'orderBy=' + encodeURIComponent(JSON.stringify('createdAt')) + '&limitToLast=1');
   const properties = PropertiesService.getScriptProperties();
   if (!properties.getProperty('cursorMs')) {
     properties.setProperties({ cursorMs: String(Date.now()), cursorId: '' });
@@ -31,7 +31,7 @@ function setupAppointmentAlerts() {
 
 // Run manually to check email delivery. Does not create a reservation.
 function sendTestAlert() {
-  firebaseRead('schedulerV1/config');
+  firebaseRead('schedulerV1/requests', 'orderBy=' + encodeURIComponent(JSON.stringify('createdAt')) + '&limitToLast=1');
   MailApp.sendEmail(OWNER_EMAIL, 'Nisha’s Threading — scheduling alert test',
     'Your Google Apps Script email test was successful. New appointment requests will appear in your owner calendar: ' + CALENDAR);
 }
