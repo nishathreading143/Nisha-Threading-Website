@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Nisha's Threading",
+  "short_name": "Nisha's",
+  "description": "Nisha's Threading beauty studio: services, prices and appointment requests.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fffdfb",
+  "theme_color": "#fff8f8",
+  "icons": [
+    {"src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
