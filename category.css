@@ -3,3 +3,8 @@
 @media(max-width:720px){.wrap{width:calc(100% - 36px)}.header{min-height:72px;gap:10px}.brand{gap:7px}.brand img{width:39px;height:39px}.brand strong{font-size:22px}.brand small{font-size:8px}.header-actions{gap:8px}.menu-link{display:none}.header .button{font-size:12px;padding:10px 14px}.lang{width:34px;height:34px}.crumb{padding:19px 0;gap:8px}.hero{grid-template-columns:1fr;gap:23px;padding:6px 0 26px}h1{font-size:48px;margin-bottom:13px}.hero p{font-size:16px}.photo{border-radius:70px 70px 10px 10px;padding:6px}.photo img{aspect-ratio:1.85;border-radius:65px 65px 6px 6px}.price-wrap{grid-template-columns:1fr;gap:18px;padding-bottom:35px}.prices,.next{padding:23px 20px}.price-list li{padding:12px 0;font-size:15px}.other-links{grid-template-columns:1fr}.related{padding-bottom:35px}.other-links a{min-height:48px}}
 @media(max-width:365px){.wrap{width:calc(100% - 28px)}.header .button{padding:9px 11px}.brand strong{font-size:19px}.brand img{width:32px;height:32px}.brand small{letter-spacing:.09em}.hero h1{font-size:42px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Quiet hover feedback on the standalone service pages, too. */
+.photo,.prices{transition:border-color .25s ease,box-shadow .25s ease}.photo img{transition:transform .65s cubic-bezier(.22,.61,.36,1)}
+@media(hover:hover) and (pointer:fine){.photo:hover,.prices:hover{border-color:#ba9560;box-shadow:0 5px 19px #936f351a}.photo:hover img{transform:scale(1.025)}}
+@media(prefers-reduced-motion:reduce){.photo,.prices,.photo img{transition:none!important}.photo:hover img{transform:none}}
