@@ -106,7 +106,7 @@ button.nt-game-dot:focus-visible{outline:2px solid #916237;outline-offset:-3px;b
 @media(max-width:420px){.brand{gap:6px}.brand-mark{width:32px;height:32px}.brand-mark i{font-size:23px}.brand-mark b{width:20px;left:6px;bottom:7px}.brand-name{font-size:18px}.brand-sub{font-size:7px;letter-spacing:.08em}.header-inner{gap:6px}.header-actions{gap:5px}.header-signin{padding:6px 8px;font-size:11px}.language,.mobile-menu-btn{padding:7px 8px}}
 @media(max-width:360px){.container.header-inner{width:calc(100% - 20px)}.brand-mark{width:30px;height:30px}.brand-name{font-size:16px}.brand-sub{font-size:6.5px}.header-signin{padding:6px}.header-actions{gap:4px}.language,.mobile-menu-btn{padding:6px}.header-inner{gap:5px}}
 </style>
-<link rel="stylesheet" href="scheduler.css">
+<link rel="stylesheet" href="scheduler-owner.css?v=1">
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content" data-es="Ir al contenido">Skip to content</a>
@@ -228,13 +228,50 @@ button.nt-game-dot:focus-visible{outline:2px solid #916237;outline-offset:-3px;b
       <div class="ns-list-section"><h4 data-en="My requests" data-es="Mis solicitudes">My requests</h4><div id="ns-my-list"></div></div>
     </div>
     <div id="ns-owner" hidden>
-      <div class="ns-owner-head"><div><h4 data-en="Owner calendar" data-es="Calendario de la propietaria">Owner calendar</h4><small data-en="Only your verified owner account can manage appointment requests." data-es="Solo tu cuenta verificada de propietaria puede gestionar las citas.">Only your verified owner account can manage appointment requests.</small></div><span class="ns-tag ns-owner-tag" data-en="Private" data-es="Privado">Private</span></div>
-      <div class="ns-owner-settings"><div class="ns-actions"><button class="ns-primary" id="ns-publish" type="button" data-en="Publish next 60 days" data-es="Publicar próximos 60 días">Publish next 60 days</button><button class="ns-secondary" id="ns-toggle" type="button">Open requests</button></div><small data-en="Publishes 10 am–7 pm in 15-minute slots. Monday is limited to permanent brows and facials. Add 60 days periodically to extend the calendar." data-es="Publica de 10 a. m. a 7 p. m. en bloques de 15 minutos. Los lunes se limitan a cejas permanentes y faciales. Publica periódicamente para ampliar el calendario.">Publishes 10 am–7 pm in 15-minute slots. Monday is limited to permanent brows and facials. Add 60 days periodically to extend the calendar.</small></div>
-      <div class="ns-owner-date"><label><span data-en="Calendar date" data-es="Fecha del calendario">Calendar date</span><input type="date" id="ns-owner-date"></label><button type="button" class="ns-secondary" id="ns-close-day">Close selected day</button></div>
-      <div id="ns-owner-summary" class="ns-date-label"></div>
-      <div id="ns-owner-list"></div>
-      <div class="ns-list-section"><h4 data-en="All pending requests" data-es="Todas las solicitudes pendientes">All pending requests</h4><div id="ns-pending-list"></div></div>
+  <div class="ns-owner-head"><div><h4 data-en="Owner control center" data-es="Panel de administración">Owner control center</h4><small data-en="Manage bookings and members in your private dashboard." data-es="Gestiona citas y miembros en tu panel privado.">Manage bookings and members in your private dashboard.</small></div><span class="ns-tag ns-owner-tag" data-en="Private" data-es="Privado">Private</span></div>
+  <div class="ns-owner-tabs" aria-label="Owner controls"><button type="button" id="ns-tab-calendar" class="ns-secondary" aria-pressed="true" data-en="Calendar" data-es="Calendario">Calendar</button><button type="button" id="ns-tab-members" class="ns-secondary" aria-pressed="false" data-en="Members" data-es="Miembros">Members</button></div>
+  <div id="ns-admin-calendar">
+    <div class="ns-owner-settings"><div class="ns-actions"><button class="ns-primary" id="ns-publish" type="button" data-en="Publish next 60 days" data-es="Publicar próximos 60 días">Publish next 60 days</button><button class="ns-secondary" id="ns-toggle" type="button">Open requests</button></div><small data-en="10 am–7 pm Pacific; Mondays are limited to permanent brows and facials. Publish regularly to extend the booking window." data-es="10 a. m.–7 p. m. hora del Pacífico; los lunes se limitan a cejas permanentes y faciales. Publica periódicamente para ampliar el calendario.">10 am–7 pm Pacific; Mondays are limited to permanent brows and facials. Publish regularly to extend the booking window.</small></div>
+    <div class="ns-admin-toolbar">
+      <div class="ns-view-switch" aria-label="Calendar view"><button type="button" data-view="day" class="ns-secondary" aria-pressed="true" data-en="Day" data-es="Día">Day</button><button type="button" data-view="week" class="ns-secondary" aria-pressed="false" data-en="Week" data-es="Semana">Week</button><button type="button" data-view="month" class="ns-secondary" aria-pressed="false" data-en="Month" data-es="Mes">Month</button></div>
+      <div class="ns-period-nav"><button type="button" id="ns-owner-prev" class="ns-small" aria-label="Previous period">‹</button><button type="button" id="ns-owner-today" class="ns-secondary" data-en="Today" data-es="Hoy">Today</button><button type="button" id="ns-owner-next" class="ns-small" aria-label="Next period">›</button></div>
     </div>
+    <div class="ns-period-title"><h4 id="ns-owner-period"></h4><span class="ns-admin-legend"><span class="ns-legend-approved" data-en="Confirmed" data-es="Confirmada">Confirmed</span><span class="ns-legend-pending" data-en="Pending" data-es="Pendiente">Pending</span><span class="ns-legend-free" data-en="Available" data-es="Disponible">Available</span><span class="ns-legend-closed" data-en="Closed / unavailable" data-es="Cerrado / no disponible">Closed / unavailable</span></span></div>
+    <div id="ns-admin-grid" class="ns-admin-grid" aria-label="Owner appointment calendar"></div>
+    <div class="ns-owner-date"><label><span data-en="Selected date" data-es="Fecha seleccionada">Selected date</span><input type="date" id="ns-owner-date"></label><button type="button" class="ns-secondary" id="ns-close-day">Close selected day</button><button type="button" class="ns-primary" id="ns-manual-open" data-en="Add appointment" data-es="Agregar cita">Add appointment</button></div>
+    <p id="ns-admin-activation" class="ns-admin-notice" hidden data-en="The new member and appointment editing tools require the updated Firebase rules. Calendar viewing and existing approval controls still work." data-es="Las nuevas herramientas de miembros y edición requieren las reglas actualizadas de Firebase. El calendario y las aprobaciones existentes siguen funcionando.">The new member and appointment editing tools require the updated Firebase rules. Calendar viewing and existing approval controls still work.</p>
+    <form id="ns-manual-form" class="ns-admin-form" hidden>
+      <div class="ns-form-heading"><h4 id="ns-manual-title">Add appointment</h4><button type="button" id="ns-manual-close" class="ns-secondary" data-en="Cancel" data-es="Cancelar">Cancel</button></div>
+      <div class="ns-field-grid">
+        <label id="ns-manual-contact-label"><span data-en="Customer" data-es="Cliente">Customer</span><select id="ns-manual-contact"></select></label>
+        <label><span data-en="Customer name" data-es="Nombre del cliente">Customer name</span><input id="ns-manual-name" maxlength="80" minlength="2" required></label>
+        <label><span data-en="Contact email (optional)" data-es="Correo de contacto (opcional)">Contact email (optional)</span><input id="ns-manual-email" type="email" maxlength="254"></label>
+        <label><span data-en="Service" data-es="Servicio">Service</span><select id="ns-manual-service" required></select></label>
+        <label><span data-en="Date" data-es="Fecha">Date</span><input type="date" id="ns-manual-date" required></label>
+        <label><span data-en="Duration (minutes)" data-es="Duración (minutos)">Duration (minutes)</span><input type="number" id="ns-manual-duration" min="5" max="240" step="5" value="15" required></label>
+        <label><span data-en="Start time" data-es="Hora de inicio">Start time</span><select id="ns-manual-time" required></select></label>
+      </div>
+      <p id="ns-manual-note"></p>
+      <button type="submit" id="ns-manual-save" class="ns-primary" data-en="Save appointment" data-es="Guardar cita">Save appointment</button>
+    </form>
+    <div id="ns-owner-summary" class="ns-date-label" aria-live="polite"></div>
+    <div id="ns-owner-list"></div>
+    <div class="ns-list-section"><h4 data-en="All pending requests" data-es="Todas las solicitudes pendientes">All pending requests</h4><div id="ns-pending-list"></div></div>
+  </div>
+  <div id="ns-admin-members" hidden>
+    <div class="ns-directory-heading"><div><h4 data-en="Member directory" data-es="Directorio de miembros">Member directory</h4><p data-en="View verified members, add walk-in contacts and manage booking access. Sign-in accounts are managed in Firebase." data-es="Consulta miembros verificados, agrega contactos y gestiona el acceso a reservas. Las cuentas se administran en Firebase.">View verified members, add walk-in contacts and manage booking access. Sign-in accounts are managed in Firebase.</p></div><a class="ns-link" href="https://console.firebase.google.com/project/nisha-threading-website/authentication/users" target="_blank" rel="noopener noreferrer" data-en="Manage sign-in accounts in Firebase" data-es="Administrar cuentas en Firebase">Manage sign-in accounts in Firebase</a></div>
+    <div id="ns-directory-disabled" class="ns-admin-notice" hidden data-en="Publish the updated Firebase rules, then reopen this dashboard to activate the directory." data-es="Publica las reglas actualizadas de Firebase y vuelve a abrir este panel para activar el directorio.">Publish the updated Firebase rules, then reopen this dashboard to activate the directory.</div>
+    <div id="ns-directory-content">
+      <div class="ns-directory-toolbar"><label><span data-en="Search members" data-es="Buscar miembros">Search members</span><input type="search" id="ns-member-search" placeholder="Name, email or phone"></label><label><span data-en="Booking access" data-es="Acceso a reservas">Booking access</span><select id="ns-member-filter"><option value="all" data-en="All members" data-es="Todos">All members</option><option value="active" data-en="Active" data-es="Activo">Active</option><option value="inactive" data-en="Deactivated" data-es="Desactivado">Deactivated</option></select></label><button type="button" id="ns-member-add" class="ns-primary" data-en="Add contact" data-es="Agregar contacto">Add contact</button></div>
+      <form id="ns-member-form" class="ns-admin-form" hidden>
+        <div class="ns-form-heading"><h4 id="ns-member-form-title">Add contact</h4><button type="button" id="ns-member-form-close" class="ns-secondary" data-en="Cancel" data-es="Cancelar">Cancel</button></div>
+        <p id="ns-member-login"></p><div class="ns-field-grid"><label><span data-en="Name" data-es="Nombre">Name</span><input id="ns-member-name" required minlength="2" maxlength="80"></label><label><span data-en="Contact email" data-es="Correo de contacto">Contact email</span><input type="email" id="ns-member-email" maxlength="254"></label><label><span data-en="Phone (optional)" data-es="Teléfono (opcional)">Phone (optional)</span><input type="tel" id="ns-member-phone" maxlength="40"></label></div><button type="submit" id="ns-member-save" class="ns-primary" data-en="Save member" data-es="Guardar miembro">Save member</button>
+      </form>
+      <div id="ns-directory-count" class="ns-date-label"></div>
+      <div id="ns-directory-list" class="ns-directory-list"></div>
+    </div>
+  </div>
+</div>
   </div>
 </div></section>
 <section class="nt-game-teaser" id="golden-thread" hidden aria-labelledby="nt-game-invite-title">
@@ -499,5 +536,5 @@ if('IntersectionObserver' in window){const observer=new IntersectionObserver(ent
 })();
 
 </script>
-<script defer src="scheduler.js?v=20261229-verification"></script>
+<script defer src="scheduler-owner.js?v=1"></script>
 </body></html>
