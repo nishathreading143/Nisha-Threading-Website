@@ -8,3 +8,9 @@
 .photo,.prices{transition:border-color .25s ease,box-shadow .25s ease}.photo img{transition:transform .65s cubic-bezier(.22,.61,.36,1)}
 @media(hover:hover) and (pointer:fine){.photo:hover,.prices:hover{border-color:#ba9560;box-shadow:0 5px 19px #936f351a}.photo:hover img{transform:scale(1.025)}}
 @media(prefers-reduced-motion:reduce){.photo,.prices,.photo img{transition:none!important}.photo:hover img{transform:none}}
+
+.nt-update-notice{border-top:1px solid #e5d3b8;background:#fff5e9;color:#725335;font-size:12px}
+.nt-update-notice[hidden]{display:none!important}
+.nt-update-notice>.wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:8px}
+.nt-update-notice a{flex-shrink:0;background:#8b663b;color:white;font-weight:700;padding:7px 12px;border-radius:4px}
+.nt-site-version{font-size:11px;margin-block:8px}
