@@ -51,6 +51,8 @@ function checkNewAppointments() {
     const rows = Object.entries(data).filter(([id,r]) => r && Number.isFinite(r.createdAt) && (r.createdAt > cursorMs || r.createdAt === cursorMs && id > cursorId)).sort((a,b) => a[1].createdAt - b[1].createdAt || a[0].localeCompare(b[0]));
     let remaining = MailApp.getRemainingDailyQuota();
     for (const [id,r] of rows) {
+      // Owner-entered appointments are already known to the owner. Advance the cursor without an email.
+      if (r.source === 'manual') { properties.setProperties({cursorMs:String(r.createdAt),cursorId:id}); continue; }
       if (remaining <= 0) break;
       const service = SERVICES[Number(String(r.service).slice(1))] || 'Salon service';
       const when = Utilities.formatDate(new Date(r.start), 'America/Los_Angeles', 'EEE, MMM d, yyyy h:mm a z');
