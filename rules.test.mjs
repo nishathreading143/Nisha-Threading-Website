@@ -99,5 +99,43 @@ try{
  await assertSucceeds(update(root(owner),{['requests/'+rid]:{uid:'e',email:'e@example.test',name:'Verified Member',service:'s00',date:date4,start:rstart,duration:15,status:'approved',source:'manual',createdAt:stamp,updatedAt:stamp},['slots/'+date4+'/'+rstart+'/hold']:rid}));
  await assertSucceeds(get(ref(E,base+'/requests/'+rid)));await assertFails(get(ref(A,base+'/requests/'+rid)));
  console.log('PASS: directory privacy and deactivation, owner-made appointments, cross-day and same-day reschedule, conflict protection and cancellation.');
+
+ // Private appointment arrival details and inbox milestones.
+ const venue={address:'123 Example Street, Test City',directions:'Building A, level 2. Parking available.',phone:'555-010-0000'};
+ await assertFails(set(ref(E,base+'/venue'),venue));await assertSucceeds(set(ref(owner,base+'/venue'),venue));await assertFails(get(ref(E,base+'/venue')));await assertFails(get(ref(no,base+'/venue')));
+ const F=env.authenticatedContext('f',{email:'f@example.test',email_verified:true}).database(),G=env.authenticatedContext('g',{email:'g@example.test',email_verified:true}).database();
+ const idF=makeId(21),idG=makeId(22),date5='2030-01-08',idOther=makeId(23),slotData={};
+ for(let i=0;i<8;i++)slotData['slots/'+date5+'/'+(start+i*900000)]={start:start+i*900000,minute:600+i*15,allow:'all'};
+ await assertSucceeds(update(root(owner),slotData));
+ const fakeStamp=serverTimestamp();
+ await assertFails(update(root(F),{['requests/'+idF]:{uid:'f',email:'f@example.test',name:'Fake Approval',date:date5,start,service:'s00',duration:15,status:'pending',createdAt:fakeStamp,updatedAt:fakeStamp,approvedAt:fakeStamp,location:venue},['slots/'+date5+'/'+start+'/hold']:idF,['memberRate/f']:{id:idF,at:fakeStamp}}));
+ await assertSucceeds(create(F,'f',idF,date5,start));
+ assert.equal((await get(ref(F,base+'/requests/'+idF+'/location'))).val(),null);
+ await assertFails(get(ref(G,base+'/requests/'+idF)));
+ await assertFails(update(root(owner),{['requests/'+idF+'/status']:'approved',['requests/'+idF+'/updatedAt']:serverTimestamp()})); // no private arrival details
+ const approveStamp=serverTimestamp();
+ await assertSucceeds(update(root(owner),{['requests/'+idF+'/status']:'approved',['requests/'+idF+'/approvedAt']:approveStamp,['requests/'+idF+'/updatedAt']:approveStamp,['requests/'+idF+'/location']:venue}));
+ assert.deepEqual((await get(ref(F,base+'/requests/'+idF+'/location'))).val(),venue);
+ await assertFails(get(ref(G,base+'/requests/'+idF+'/location')));
+ const approved=(await get(ref(F,base+'/requests/'+idF))).val();const eventKey=idF+'_approved_'+approved.approvedAt;
+ await assertSucceeds(set(ref(F,base+'/inboxRead/f/'+eventKey),true));
+ await assertFails(get(ref(G,base+'/inboxRead/f')));
+ await assertFails(set(ref(G,base+'/inboxRead/f/'+eventKey),true));
+ await assertSucceeds(get(ref(F,base+'/inboxRead/f')));
+ // A member cannot fabricate an update, cancel another member, or release slots without cancelling.
+ await assertFails(update(root(F),{['requests/'+idF+'/detailsUpdatedAt']:serverTimestamp(),['requests/'+idF+'/updatedAt']:serverTimestamp()}));
+ const cancelStamp=serverTimestamp(),cancelPatch={['requests/'+idF+'/status']:'cancelled',['requests/'+idF+'/cancelledBy']:'member',['requests/'+idF+'/cancelledAt']:cancelStamp,['requests/'+idF+'/updatedAt']:cancelStamp,['requests/'+idF+'/location']:null};
+ await assertFails(update(root(G),{...cancelPatch,['slots/'+date5+'/'+start+'/hold']:null}));
+ await assertFails(update(root(F),cancelPatch));await assertFails(set(ref(F,base+'/slots/'+date5+'/'+start+'/hold'),null));
+ await assertSucceeds(update(root(F),{...cancelPatch,['slots/'+date5+'/'+start+'/hold']:null}));
+ const afterCancel=(await get(ref(owner,base+'/requests/'+idF))).val();assert.equal(afterCancel.status,'cancelled');assert.equal(afterCancel.cancelledBy,'member');assert.equal(afterCancel.approvedAt,approved.approvedAt);assert.equal(afterCancel.location,undefined);assert.equal((await get(ref(owner,base+'/slots/'+date5+'/'+start+'/hold'))).val(),null);
+ // Customer can cancel a pending request too; approved notifications are not forged.
+ const gStart=start+900000;await assertSucceeds(create(G,'g',idG,date5,gStart));
+ const gStamp=serverTimestamp();await assertSucceeds(update(root(G),{['requests/'+idG+'/status']:'cancelled',['requests/'+idG+'/cancelledBy']:'member',['requests/'+idG+'/cancelledAt']:gStamp,['requests/'+idG+'/updatedAt']:gStamp,['slots/'+date5+'/'+gStart+'/hold']:null}));
+ // Owner-created approved appointment and owner cancellation share verified snapshots and release all holds.
+ const oStamp=serverTimestamp(),oStart=start+2700000;
+ await assertSucceeds(update(root(owner),{['requests/'+idOther]:{uid:'f',email:'f@example.test',name:'F Customer',service:'s00',date:date5,start:oStart,duration:30,status:'approved',source:'manual',createdAt:oStamp,updatedAt:oStamp,approvedAt:oStamp,location:venue},['slots/'+date5+'/'+oStart+'/hold']:idOther,['slots/'+date5+'/'+(oStart+900000)+'/hold']:idOther}));
+ const oCancel=serverTimestamp();await assertSucceeds(update(root(owner),{['requests/'+idOther+'/status']:'cancelled',['requests/'+idOther+'/cancelledAt']:oCancel,['requests/'+idOther+'/cancelledBy']:'owner',['requests/'+idOther+'/updatedAt']:oCancel,['requests/'+idOther+'/location']:null,['slots/'+date5+'/'+oStart+'/hold']:null,['slots/'+date5+'/'+(oStart+900000)+'/hold']:null}));
+ console.log('PASS: private venue, approval snapshot, durable inbox receipt privacy, member and owner cancellation, release of slots, and forged-event rejection.');
  console.log('PASS: verified identities, calendar privacy, atomic claim, overlap prevention, owner-only approval, duration edits, rejection/cancellation, Monday restrictions, throttling and closed days.');
 }finally{await env.cleanup();}
