@@ -1,0 +1,71 @@
+#nt-game-hero-launch[hidden],#golden-thread[hidden]{display:none!important}
+.ns-booking{padding:70px 0;background:linear-gradient(140deg,#faecef,#fffdfb);text-align:center}
+.ns-booking .ns-hours{display:flex;justify-content:center;flex-wrap:wrap;gap:7px 18px;font-size:12px;color:#68505a;margin:19px 0 24px}
+.ns-hours span+span::before{content:'·';margin-right:13px;color:#966f3d}
+.ns-intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px}
+.ns-booking [hidden]{display:none!important}
+.ns-card{margin:28px auto 0;max-width:930px;text-align:left;background:#fffdfb;border:1px solid #dec9ce;border-radius:12px;padding:26px;box-shadow:0 15px 65px #492b3410;color:var(--ink)}
+.ns-top{display:flex;align-items:start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ns-top h3{font:600 clamp(29px,4vw,39px)/1.02 var(--display);margin-top:5px}
+.ns-card h4{font:600 25px/1.05 var(--display);margin:0 0 12px}
+.ns-card p,.ns-card small{margin:0;color:#685c62;line-height:1.55;font-size:13px;max-width:none}
+.ns-card small{display:block}
+.ns-card label{display:flex;flex-direction:column;gap:5px;font-weight:600;color:#503943;font-size:13px}
+.ns-card input,.ns-card select{width:100%;box-sizing:border-box;background:white;border:1px solid #dec9ce;border-radius:4px;min-height:45px;padding:9px 12px;font:inherit;color:var(--ink)}
+.ns-card input:focus,.ns-card select:focus{outline:2px solid #ab854e;outline-offset:1px}
+.ns-status{padding:11px 14px;background:#f7e6ea;border-left:3px solid #b78e55;border-radius:3px;margin:0 0 14px!important}
+.ns-status:empty{display:none}
+.ns-status.is-error{border-color:#a13d51;color:#942e42}
+.ns-status.is-success{border-color:#437654;background:#edf4ed;color:#365c44}
+.ns-auth{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.ns-auth .ns-actions{grid-column:1/-1}
+.ns-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ns-primary,.ns-secondary,.ns-small,.ns-link{cursor:pointer;font-weight:600;font-family:var(--sans);font-size:13px;min-height:42px;border-radius:4px;padding:10px 14px;line-height:1.35}
+.ns-primary{background:#382b31;color:white;border:1px solid #382b31}
+.ns-secondary,.ns-small{background:white;color:#64434d;border:1px solid #dcc5ca}
+.ns-primary:hover:not(:disabled){background:#73505e}
+.ns-secondary:hover:not(:disabled),.ns-small:hover:not(:disabled){background:#fbecef}
+.ns-primary:disabled,.ns-secondary:disabled,.ns-small:disabled{opacity:.5;cursor:not-allowed}
+.ns-link{color:#805b32;background:transparent;border:0;text-decoration:underline;text-underline-offset:3px;padding:8px 2px;text-align:left}
+.ns-small{min-height:38px;min-width:40px;padding:8px 11px}
+.ns-account{display:flex;justify-content:space-between;align-items:center;background:#f9f0f1;padding:8px 12px;border-radius:5px;margin:0 0 15px;gap:10px;font-size:13px;overflow-wrap:anywhere}
+.ns-verify p{margin-bottom:10px}
+.ns-member-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.ns-calendar-pane,.ns-request-pane{border:1px solid #ecdcdf;border-radius:8px;padding:17px;background:#fff}
+.ns-cal-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 8px}
+.ns-cal-nav strong{font:600 24px/1.1 var(--display)}
+.ns-week,.ns-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.ns-week{margin-bottom:6px;color:#78666e;font-size:11px}
+.ns-day{display:grid;place-items:center;aspect-ratio:1;min-height:28px;border-radius:5px;border:1px solid #ece0e2;background:#f9f4f5;color:#a9959b;font-size:12px;cursor:default}
+.ns-day.is-open{color:#5b424d;border-color:#dec3cb;background:#fceff1;cursor:pointer;font-weight:700}
+.ns-day.is-selected{background:#50343f;color:white;border-color:#50343f}
+.ns-day.is-open:hover{border-color:#a97e4b}
+.ns-day[disabled]{cursor:not-allowed}
+.ns-key{display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:12px;font-size:11px;color:#76646b}
+.ns-key i{width:9px;height:9px;border-radius:50%;background:#c8899a;margin-left:6px}
+.ns-key .ns-key-muted{background:#ddd1d4}
+.ns-date-label{font-size:13px;color:#866032;font-weight:700;margin:0 0 9px}
+.ns-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:211px;overflow:auto;margin:0 0 15px;padding:2px}
+.ns-time{min-height:40px;background:#fffaf9;border:1px solid #e4cdd2;border-radius:5px;color:#503943;font-size:12px;font-weight:600;cursor:pointer}
+.ns-time.is-selected{background:#50343f;color:white;border-color:#50343f}
+.ns-time:hover:not(.is-selected){background:#f6e4e9}
+.ns-request-pane .ns-primary{width:100%;margin:12px 0 8px}
+.ns-list-section{margin-top:20px;border-top:1px solid #eadde0;padding-top:18px}
+.ns-appt{display:grid;gap:6px;border:1px solid #ebdcdf;border-radius:7px;padding:13px;margin:8px 0;background:white}
+.ns-appt-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.ns-appt-head strong{font-size:14px}
+.ns-tag{display:inline-block;color:#735032;background:#f6e9d9;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:700;white-space:nowrap}
+.ns-tag.approved{background:#e4f1e6;color:#2c6540}
+.ns-tag.rejected,.ns-tag.cancelled{background:#f5e5e7;color:#8c505a}
+.ns-owner-head,.ns-owner-date{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:15px;margin:12px 0}
+.ns-owner-settings{padding:15px;background:#faf1f3;border:1px solid #ecdade;border-radius:6px;display:grid;gap:9px}
+.ns-owner-date{justify-content:start;align-items:end}
+.ns-owner-date label{flex:1;max-width:240px}
+.ns-edit{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.ns-edit label{max-width:140px;min-width:110px}
+.ns-edit input{min-height:42px}
+.ns-edit .ns-primary,.ns-edit .ns-secondary{padding:8px 11px}
+.ns-empty{grid-column:1/-1;padding:12px 4px;color:#78666e;font-size:13px}
+.ns-card button:focus-visible{outline:2px solid #966f3d;outline-offset:2px}
+@media(max-width:760px){.ns-booking{padding:42px 0}.ns-card{padding:18px}.ns-member-grid{grid-template-columns:1fr;gap:14px}.ns-auth{grid-template-columns:1fr}.ns-card h4{font-size:24px}.ns-hours span+span::before{display:none}.ns-booking .ns-hours{flex-direction:column;gap:3px}.ns-day{min-height:42px;aspect-ratio:auto}.ns-slots{max-height:220px}}
+@media(max-width:380px){.ns-card{padding:13px}.ns-calendar-pane,.ns-request-pane{padding:12px}.ns-day{min-height:34px}.ns-slots{grid-template-columns:repeat(2,minmax(0,1fr))}.ns-week{font-size:10px}}
