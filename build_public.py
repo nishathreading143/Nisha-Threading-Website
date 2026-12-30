@@ -14,8 +14,8 @@ BASE='https://nishathreading143.github.io/Nisha-Threading-Website/'
 BRAND="Nisha's Threading"
 CATEGORIES={
 'threading': ('eyebrow-threading','Eyebrow & Face Threading','Depilación de cejas y rostro con hilo',
-'Eyebrow threading for women and men. Explore eyebrow threading, full-face threading, brow lamination, tinting, and the lamination, tint and threading combination. View the price list in Vista, California.',
-'Depilación de cejas con hilo para mujeres y hombres. Explora la depilación de cejas y rostro con hilo, la laminación, el tinte y la combinación de los tres servicios. Consulta los precios en Vista, California.'),
+'Eyebrow threading for women and men. Explore eyebrow threading, brow mapping with threading, full-face threading, brow lamination, tinting, and the lamination, tint and threading combination. View the price list in Vista, California.',
+'Depilación de cejas con hilo para mujeres y hombres. Explora la depilación de cejas y rostro con hilo, el mapeo de cejas con hilo, la laminación, el tinte y la combinación de los tres servicios. Consulta los precios en Vista, California.'),
 'hair': ('hair-services',"Women's Haircuts & Hair Services",'Cortes de cabello y servicios para mujeres',
 'Explore women’s haircuts, trims, layers, styling and root color touch-ups with or without a wash. See prices and request your next hair appointment.',
 'Explora cortes, despuntes, capas, peinados y retoques de color de raíces con o sin lavado. Consulta precios y solicita tu próxima cita.'),
