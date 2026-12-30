@@ -38,8 +38,10 @@ function serviceLabel(id){return service(id)?.[lang()]||id;}
 function statusLabel(s){return copy[s]?tr(...copy[s]):s;}
 function isActive(a){return a.status==='pending'||a.status==='approved';}
 const path=(p='')=>B.ref(db,'schedulerV1'+(p?'/'+p:''));
-async function setup(){
- if(started)return;started=true;
+let setupTask=null;
+function setup(){
+ if(setupTask)return setupTask;started=true;
+ setupTask=(async()=>{
  msg('Connecting to the appointment calendar…','Conectando al calendario de citas…');
  try{
   const v='11.10.0',sdk='https://www.gstatic.com/firebasejs/'+v+'/';
@@ -51,17 +53,19 @@ async function setup(){
   clearMsg();A.onAuthStateChanged(auth,u=>handleUser(u));
   B.onValue(B.ref(db,'.info/serverTimeOffset'),s=>{offset=Number(s.val())||0;});
  }catch(e){ready=false;started=false;msg('Online scheduling is being activated. Please check back soon.','Estamos activando las citas en línea. Vuelve pronto.');}
-
+ })().finally(()=>{if(!ready)setupTask=null;});
+ return setupTask;
 }
 function stopWatch(){unsubs.forEach(unsub=>{try{unsub()}catch{}});unsubs=[];}
 function watch(p,cb){unsubs.push(B.onValue(p,s=>{cb(s.val()||{});},()=>msg('Calendar access is unavailable. Please sign in again or try later.','El calendario no está disponible. Inicia sesión de nuevo o inténtalo más tarde.','error')));}
 function handleUser(u){
  const label=$('header-signin-label');if(label){label.dataset.en=u?'My account':'Sign in';label.dataset.es=u?'Mi cuenta':'Entrar';label.textContent=label.dataset[lang()];}
- stopWatch();user=u;owner=!!(u&&u.emailVerified&&u.email===OWNER);requests={};slots={};closed={};selectedSlot=null;busy=false;members={};memberProfile=null;directoryReady=null;memberEditId=null;manualEditId=null;shell.classList.toggle('is-owner',owner);hide('ns-member-form');hide('ns-manual-form');inboxRead={};inboxReady=null;venue=null;venueReady=null;venueLoaded=false;accountView='appointments';hide('ns-account-nav');hide('ns-inbox');['ns-inbox-list','ns-my-list','ns-owner-list','ns-pending-list','ns-directory-list','ns-admin-grid','ns-manual-contact','ns-manual-time'].forEach(id=>$(id).replaceChildren());['ns-venue-address','ns-venue-directions','ns-venue-phone','ns-manual-name','ns-manual-email','ns-member-name','ns-member-email','ns-member-phone','ns-name'].forEach(id=>$(id).value='');['ns-member-login','ns-manual-note','ns-user','ns-owner-summary','ns-directory-count','ns-inbox-summary'].forEach(id=>$(id).textContent='');
+ stopWatch();user=u;owner=!!(u&&u.emailVerified&&u.email===OWNER);requests={};slots={};closed={};selectedSlot=null;busy=false;members={};memberProfile=null;directoryReady=null;memberEditId=null;manualEditId=null;shell.classList.toggle('is-owner',owner);hide('ns-member-form');hide('ns-manual-form');inboxRead={};inboxReady=null;couponAwards={};couponReady=null;venue=null;venueReady=null;venueLoaded=false;accountView='appointments';hide('ns-account-nav');hide('ns-inbox');['ns-inbox-list','ns-my-list','ns-owner-list','ns-pending-list','ns-directory-list','ns-admin-grid','ns-manual-contact','ns-manual-time'].forEach(id=>$(id).replaceChildren());['ns-venue-address','ns-venue-directions','ns-venue-phone','ns-manual-name','ns-manual-email','ns-member-name','ns-member-email','ns-member-phone','ns-name'].forEach(id=>$(id).value='');['ns-member-login','ns-manual-note','ns-user','ns-owner-summary','ns-directory-count','ns-inbox-summary'].forEach(id=>$(id).textContent='');
  hide('ns-auth-panel',!!u||!ready);hide('ns-account',!u);hide('ns-verify',!u||u.emailVerified);hide('ns-member',true);hide('ns-owner',true);
  if(!u){msg(open?'Sign in or create an account to request an appointment.':'Online requests are not open yet. Owner sign-in is available.',open?'Inicia sesión o crea una cuenta para solicitar una cita.':'Las solicitudes todavía no están abiertas. La propietaria puede iniciar sesión.');return;}
  $('ns-user').textContent=u.email||tr('Signed in','Sesión iniciada');
  if(!u.emailVerified){msg('Send or resend a verification email to the address shown above. Check Spam if it does not arrive.','Envía o reenvía el correo de verificación a la dirección indicada. Revisa el correo no deseado si no llega.');return;}
+ window.dispatchEvent(new CustomEvent('nisha:reward-auth'));
  if(!visible)return;
  clearMsg();
  if(owner){hide('ns-owner',false);$('ns-owner-date').value=$('ns-owner-date').value||laDate();}
@@ -371,7 +375,7 @@ $('ns-manual-time').addEventListener('change',()=>{$('ns-manual-save').disabled=
 $('ns-manual-form').addEventListener('submit',e=>{e.preventDefault();saveManual();});
 // Private notifications are generated from authoritative appointment records and durable
 // milestones; the only member-writable inbox data is their own read-receipt set.
-let accountView='appointments',inboxRead={},inboxReady=null,venue=null,venueReady=null,venueLoaded=false;
+let accountView='appointments',inboxRead={},inboxReady=null,couponAwards={},couponReady=null,venue=null,venueReady=null,venueLoaded=false;
 const hasVenue=()=>!!(venue&&venue.address&&venue.directions&&venue.phone);
 const venueSnapshot=()=>hasVenue()?{address:venue.address,directions:venue.directions,phone:venue.phone}:null;
 function displayArrival(where){
@@ -395,9 +399,13 @@ function notificationEvents(){
    if(a.declinedAt||a.status==='rejected')add(a,'declined',a.declinedAt||a.updatedAt);
   }
  }
+ const addCoupon=(uid,month,r)=>{if(r&&typeof r.rewardId==='string'&&Number.isFinite(r.awardedAt))events.push({coupon:{...r,uid,month},type:'coupon',ts:r.awardedAt,key:r.rewardId+'_coupon_'+Math.trunc(r.awardedAt)});};
+ if(owner){for(const [uid,months] of Object.entries(couponAwards))for(const [month,r] of Object.entries(months||{}))addCoupon(uid,month,r);}
+ else if(user){for(const [month,r] of Object.entries(couponAwards))addCoupon(user.uid,month,r);}
  return events.sort((a,b)=>b.ts-a.ts||a.key.localeCompare(b.key));
 }
 function notificationText(e){
+ if(e.type==='coupon')return [owner?tr('Customer earned a coupon','Un cliente ganó un cupón'):tr('Your $12 threading reward','Tu premio de depilación con hilo por $12'),owner?(e.coupon.email+' · '+tr('Solved the 3×3 logo puzzle.','Resolvió el rompecabezas 3×3.')):tr('You earned a cash-only eyebrow threading coupon!','¡Ganaste un cupón de depilación de cejas con hilo, solo efectivo!'),'approved'];
  const a=e.a;
  if(e.type==='requested')return [tr('New appointment request','Nueva solicitud de cita'),a.name+' · '+tr('Requested a service.','Solicitó un servicio.'), 'pending'];
  if(e.type==='approved')return [tr('Appointment confirmed','Cita confirmada'),tr('Nisha approved your appointment.','Nisha aprobó tu cita.'),'approved'];
@@ -414,6 +422,21 @@ function showAppointment(a){
  if(owner){switchOwnerTab('calendar');highlightBooking(a.date,a.id);}
  else{const card=$('ns-appt-'+a.id);if(card){card.scrollIntoView({behavior:'smooth',block:'center'});card.focus({preventScroll:true});}}
 }
+function couponCode(r){return 'NT-'+r.month.replace('-','')+'-'+r.rewardId.replace(/-/g,'').slice(0,10).toUpperCase();}
+const couponExpiry=r=>r.awardedAt+30*86400000;
+function couponState(r){return r.redeemedAt?'redeemed':now()>=couponExpiry(r)?'expired':'active';}
+function couponStateLabel(r){const k=couponState(r);return k==='redeemed'?tr('Redeemed','Canjeado'):k==='expired'?tr('Expired','Vencido'):tr('Available','Disponible');}
+function showCoupon(r){window.dispatchEvent(new CustomEvent('nisha:coupon-view',{detail:r}));}
+function redeemCoupon(r){
+ if(!owner||busy||couponReady!==true||couponState(r)!=='active')return;
+ if(!window.confirm(tr('Mark coupon '+couponCode(r)+' redeemed? Confirm the customer has presented it and paid $12 cash for eyebrow threading. This cannot be undone.','¿Marcar el cupón '+couponCode(r)+' como canjeado? Confirma que el cliente presentó el cupón y pagó $12 en efectivo por depilación de cejas con hilo. No se puede deshacer.')))return;
+ act(async()=>{await B.set(path('couponAwards/'+r.uid+'/'+r.month+'/redeemedAt'),B.serverTimestamp());},'Coupon redeemed. It cannot be used again.','Cupón canjeado. No se puede usar nuevamente.');
+}
+function renderCouponDetail(card,r){
+ const detail=el('div',undefined,'ns-coupon-detail');
+ detail.append(el('strong',tr('$12 Eyebrow Threading · CASH ONLY','Depilación de cejas con hilo $12 · SOLO EFECTIVO')),el('span',couponCode(r),'ns-coupon-code'),el('span',tr('Score: '+r.score+' moves (3×3)','Puntuación: '+r.score+' movimientos (3×3)')),el('span',tr('Valid until ','Válido hasta ')+dayLabel(laDate(couponExpiry(r)))+' · '+timeLabel(couponExpiry(r))),el('span',couponStateLabel(r)));
+ if(r.redeemedAt)detail.append(el('span',tr('Redeemed: ','Canjeado: ')+dayLabel(laDate(r.redeemedAt))+' · '+timeLabel(r.redeemedAt)));card.append(detail);
+}
 function renderInbox(){
  const events=notificationEvents(),unread=events.filter(e=>inboxRead[e.key]!==true),count=$('ns-inbox-count');
  count.textContent=String(unread.length);count.hidden=!unread.length;
@@ -423,10 +446,17 @@ function renderInbox(){
  $('ns-inbox-summary').textContent=unread.length+' '+tr('unread','sin leer')+' · '+events.length+' '+tr('notifications','notificaciones');
  hide('ns-inbox-notice',inboxReady!==false);$('ns-inbox-read-all').disabled=inboxReady!==true||!unread.length||busy;
  const list=$('ns-inbox-list');list.replaceChildren();
- if(!events.length){list.append(el('p',tr('No notifications yet. Appointment updates will appear here.','Todavía no hay notificaciones. Las actualizaciones aparecerán aquí.')));return;}
+ if(!events.length){list.append(el('p',tr('No notifications yet. Appointment updates and rewards will appear here.','Todavía no hay notificaciones. Las actualizaciones y premios aparecerán aquí.')));return;}
  for(const e of events){
   const a=e.a,unread=inboxRead[e.key]!==true,[title,description,style]=notificationText(e),card=el('article',undefined,'ns-message-card'+(unread?' is-unread':'')),head=el('div',undefined,'ns-message-head'),titleBox=el('div',undefined,'ns-message-title');
   titleBox.append(el('strong',title),el('span',unread?tr('New','Nueva'):tr('Read','Leída'),'ns-tag '+(unread?'pending':'')));head.append(titleBox,el('span',dayLabel(laDate(e.ts))+' · '+timeLabel(e.ts),'ns-message-meta'));card.append(head,el('p',description));
+  if(e.type==='coupon'){
+   const r=e.coupon;renderCouponDetail(card,r);const actions=el('div',undefined,'ns-message-actions');
+   if(owner&&couponState(r)==='active'){const redeem=btn(tr('Mark redeemed','Marcar canjeado'),'ns-primary',()=>redeemCoupon(r));redeem.disabled=busy||couponReady!==true;actions.append(redeem);}
+   if(!owner)actions.append(btn(tr('View coupon','Ver cupón'),'ns-secondary',()=>showCoupon(r)));
+   if(unread){const mark=btn(tr('Mark as read','Marcar como leída'),'ns-secondary',()=>markInboxRead([e.key]));mark.disabled=busy||inboxReady!==true;actions.append(mark);}
+   card.append(actions);list.append(card);continue;
+  }
   const detail=el('div',undefined,'ns-message-detail');detail.append(el('strong',serviceLabel(a.service)),el('span',dayLabel(a.date)+' · '+timeLabel(a.start)+' – '+timeLabel(a.start+a.duration*60000)),el('span',a.duration+' '+tr('minutes','minutos')+' · '+statusLabel(a.status)));card.append(detail);
   if(!owner&&(e.type==='approved'||e.type==='updated')){
    if(a.status==='approved'&&a.location)card.append(displayArrival(a.location));
@@ -439,6 +469,8 @@ function renderInbox(){
  }
 }
 function watchInbox(u){
+ const rewardRef=owner?path('couponAwards'):path('couponAwards/'+u.uid);
+ unsubs.push(B.onValue(rewardRef,s=>{couponReady=true;couponAwards=s.val()||{};render();},()=>{couponReady=false;couponAwards={};render();}));
  unsubs.push(B.onValue(path('inboxRead/'+u.uid),s=>{inboxReady=true;inboxRead=s.val()||{};render();},()=>{inboxReady=false;render();}));
  if(owner)unsubs.push(B.onValue(path('venue'),s=>{
   venueReady=true;venue=s.val()||null;
@@ -491,6 +523,32 @@ $('ns-inbox-read-all').addEventListener('click',()=>markInboxRead(notificationEv
 $('ns-venue-form').addEventListener('submit',e=>{e.preventDefault();saveVenue();});
 function render(){if(!visible||!user?.emailVerified)return;hide('ns-account-nav',false);hide('ns-inbox',accountView!=='inbox');hide('ns-owner',!owner||accountView==='inbox');hide('ns-member',owner||accountView==='inbox');renderInbox();if(accountView==='appointments'){owner?renderOwner():renderMember();}}
 function uuid(){if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const s=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20);}
+async function claimCoupon(proof){
+ if(!proof||!Number.isInteger(proof.score)||proof.score<1||proof.score>100||!proof.steps)return {kind:'invalid'};
+ try{
+  await setup();if(!ready||!auth)return {kind:'unavailable'};
+  if(typeof auth.authStateReady==='function')await auth.authStateReady();
+  const u=auth.currentUser;if(!u)return {kind:'signin'};
+  if(!u.emailVerified){try{await A.reload(u);if(u.emailVerified)await u.getIdToken(true);}catch(e){}}
+  if(!u.emailVerified)return {kind:'verify'};
+  if(u.email===OWNER)return {kind:'owner'};
+  const profile=(await B.get(path('members/'+u.uid))).val();
+  if(profile?.active===false)return {kind:'inactive'};
+  // Realtime Database server clock determines the calendar month; the rules
+  // independently validate the Pacific month window using server `now`.
+  try{const clock=await B.get(B.ref(db,'.info/serverTimeOffset'));offset=Number(clock.val())||0;}catch(e){}
+  const month=monthOf(laDate()),rp=path('couponAwards/'+u.uid+'/'+month);
+  const display=(r,kind)=>({kind,reward:{...r,uid:u.uid,month}});
+  const existing=(await B.get(rp)).val();if(existing)return display(existing,'already');
+  if(auth.currentUser?.uid!==u.uid)return {kind:'signin'};
+  const record={rewardId:uuid(),email:u.email,score:proof.score,awardedAt:B.serverTimestamp()};
+  const patch={};patch['couponAwards/'+u.uid+'/'+month]=record;patch['couponProofs/'+u.uid+'/'+month]={score:proof.score,steps:proof.steps};
+  try{await B.update(path(),patch);}catch(error){const found=(await B.get(rp)).val();if(found)return display(found,'already');throw error;}
+  const saved=(await B.get(rp)).val();return saved?display(saved,'awarded'):{kind:'unavailable'};
+ }catch(e){return {kind:'unavailable'};}
+}
+window.NishaRewards={claim:claimCoupon,openAccount:()=>openPanel(true)};
+
 let lastOpener=$('ns-open');
 function openPanel(fromHeader=false){
  lastOpener=fromHeader?$('header-signin'):$('ns-open');visible=true;shell.hidden=false;$('ns-open').setAttribute('aria-expanded','true');
@@ -500,10 +558,29 @@ function openPanel(fromHeader=false){
 $('ns-open').addEventListener('click',()=>openPanel(false));
 $('header-signin')?.addEventListener('click',e=>{e.preventDefault();openPanel(true);});
 $('ns-close').addEventListener('click',()=>{visible=false;shell.hidden=true;stopWatch();$('ns-open').setAttribute('aria-expanded','false');lastOpener?.focus({preventScroll:true});});
+const verifyPopup=$('ns-verify-popup'),verifyDone=$('ns-verify-popup-done');
+let verificationSending=false;
+function verificationNotice(state){
+ if(!verifyPopup||!verifyDone)return;
+ verificationSending=state==='sending';$('ns-verify-spam').hidden=state!=='sent';verifyDone.disabled=verificationSending;
+ const title=$('ns-verify-popup-title'),text=$('ns-verify-popup-text');
+ if(state==='sending'){title.textContent=tr('Sending verification email…','Enviando correo de verificación…');text.textContent=tr('Please wait while Firebase accepts your verification email request.','Espera mientras Firebase acepta la solicitud de correo de verificación.');}
+ else if(state==='sent'){title.textContent=tr('Verification email requested','Correo de verificación solicitado');text.textContent=tr('Your request was accepted. Please check your inbox, and especially your Spam or Junk folder.','Tu solicitud fue aceptada. Revisa tu bandeja, especialmente Spam o correo no deseado.');}
+ else {title.textContent=tr('Could not send verification','No se pudo enviar la verificación');text.textContent=tr('Please close this message and try again. If you already requested a link, check Spam or Junk.','Cierra este mensaje e inténtalo de nuevo. Si ya solicitaste un enlace, revisa Spam o correo no deseado.');}
+ if(!verifyPopup.open&&typeof verifyPopup.showModal==='function')verifyPopup.showModal();
+ if(!verificationSending)verifyDone.focus({preventScroll:true});
+}
+async function sendVerificationWithNotice(u){
+ verificationNotice('sending');
+ try{await A.sendEmailVerification(u);verificationNotice('sent');}catch(e){verificationNotice('failed');throw e;}
+}
+verifyDone?.addEventListener('click',()=>{if(!verificationSending&&verifyPopup.open)verifyPopup.close()});
+verifyPopup?.addEventListener('cancel',e=>{if(verificationSending)e.preventDefault()});
+
 $('ns-auth-form').addEventListener('submit',e=>{e.preventDefault();act(async()=>{await A.signInWithEmailAndPassword(auth,field('ns-email').trim(),field('ns-password'));$('ns-password').value='';});});
-$('ns-create').addEventListener('click',()=>{const form=$('ns-auth-form');if(!form.reportValidity())return;if(field('ns-password').length<8){msg('Use at least eight characters for your new password.','Usa al menos ocho caracteres en tu contraseña.','error');return;}act(async()=>{const c=await A.createUserWithEmailAndPassword(auth,field('ns-email').trim(),field('ns-password'));$('ns-password').value='';await A.sendEmailVerification(c.user);},'Verification email requested successfully. Check your inbox and Spam. If no message arrives, use Send / resend verification email.','Se solicitó correctamente el correo de verificación. Revisa tu bandeja y el correo no deseado. Si no llega, usa Enviar / reenviar correo de verificación.');});
+$('ns-create').addEventListener('click',()=>{const form=$('ns-auth-form');if(!form.reportValidity())return;if(field('ns-password').length<8){msg('Use at least eight characters for your new password.','Usa al menos ocho caracteres en tu contraseña.','error');return;}act(async()=>{const c=await A.createUserWithEmailAndPassword(auth,field('ns-email').trim(),field('ns-password'));$('ns-password').value='';await sendVerificationWithNotice(c.user);},'Verification email requested successfully. Check your inbox and Spam. If no message arrives, use Send / resend verification email.','Se solicitó correctamente el correo de verificación. Revisa tu bandeja y el correo no deseado. Si no llega, usa Enviar / reenviar correo de verificación.');});
 $('ns-reset').addEventListener('click',()=>{if(!$('ns-email').reportValidity())return;act(async()=>{try{await A.sendPasswordResetEmail(auth,field('ns-email').trim());}catch(e){if(e.code!=='auth/user-not-found')throw e;}},'If the email is registered, you will receive a reset link.','Si el correo está registrado, recibirás un enlace.');});
-$('ns-send-verify').addEventListener('click',()=>act(()=>A.sendEmailVerification(auth.currentUser),'Firebase accepted the verification email request. Look in your inbox and Spam for the link.','Firebase aceptó la solicitud. Busca el enlace en tu bandeja y en el correo no deseado.'));
+$('ns-send-verify').addEventListener('click',()=>act(()=>sendVerificationWithNotice(auth.currentUser),'Firebase accepted the verification email request. Look in your inbox and Spam for the link.','Firebase aceptó la solicitud. Busca el enlace en tu bandeja y en el correo no deseado.'));
 $('ns-refresh-verify').addEventListener('click',()=>act(async()=>{await A.reload(auth.currentUser);await auth.currentUser.getIdToken(true);handleUser(auth.currentUser);}));
 $('ns-logout').addEventListener('click',()=>act(()=>A.signOut(auth)));
 $('ns-service').addEventListener('change',()=>{selectedSlot=null;renderMember();});
