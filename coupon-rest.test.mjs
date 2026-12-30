@@ -78,3 +78,13 @@ for(const [i,service] of ['s47','s48','s49'].entries()){
  if(i<2)assert.equal((await rest('GET',base+'/requests/'+id,undefined,owner)).service,service);
 }
 console.log('PASS: both new lash service IDs accepted; unknown service ID rejected.');
+
+// Legacy monthly awards must count towards the new rolling 183-day limit.
+function monthAt(ms){return new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',timeZone:'America/Los_Angeles'}).format(new Date(ms)).slice(0,7)}
+const cooldown=183*86400000;
+for (const [uid,age,allowed] of [['recent',32*86400000,false],['almost',cooldown-86400000,false],['eligible',cooldown+60000,true]]){
+ const previous=Date.now()-age,previousMonth=monthAt(previous);
+ await rest('PUT',base+'/'+awardPath(uid,previousMonth),{email:uid+'@example.test',rewardId:randomUUID(),score:13,awardedAt:previous},'owner');
+ await claim(token(uid),uid,proof(),allowed);
+}
+console.log('PASS: prior awards from other months enforce a rolling 183-day limit; an older award permits a new win.');
