@@ -61,7 +61,7 @@ function watch(p,cb){unsubs.push(B.onValue(p,s=>{cb(s.val()||{});},()=>msg('Cale
 function handleUser(u){
  const label=$('header-signin-label');if(label){label.dataset.en=u?'My account':'Sign in';label.dataset.es=u?'Mi cuenta':'Entrar';label.textContent=label.dataset[lang()];}
  if(user?.uid!==u?.uid){$('ns-notes').value='';updateNotesCount();resetInboxFilters();}
- stopWatch();user=u;owner=!!(u&&u.emailVerified&&u.email===OWNER);requests={};slots={};closed={};selectedSlot=null;busy=false;members={};memberProfile=null;directoryReady=null;memberEditId=null;manualEditId=null;shell.classList.toggle('is-owner',owner);hide('ns-member-form');hide('ns-manual-form');inboxRead={};inboxReady=null;couponAwards={};couponReady=null;venue=null;venueReady=null;venueLoaded=false;accountView='appointments';hide('ns-account-nav');hide('ns-inbox');['ns-inbox-list','ns-my-list','ns-owner-list','ns-pending-list','ns-directory-list','ns-admin-grid','ns-manual-contact','ns-manual-time'].forEach(id=>$(id).replaceChildren());['ns-venue-address','ns-venue-directions','ns-venue-phone','ns-manual-name','ns-manual-email','ns-member-name','ns-member-email','ns-member-phone','ns-name'].forEach(id=>$(id).value='');['ns-member-login','ns-manual-note','ns-user','ns-owner-summary','ns-directory-count','ns-inbox-summary'].forEach(id=>$(id).textContent='');
+ stopWatch();user=u;owner=!!(u&&u.emailVerified&&u.email===OWNER);requests={};slots={};closed={};selectedSlot=null;busy=false;members={};memberProfile=null;directoryReady=null;memberEditId=null;manualEditId=null;shell.classList.toggle('is-owner',owner);hide('ns-member-form');hide('ns-manual-form');inboxRead={};inboxReady=null;couponAwards={};couponReady=null;venue=null;venueReady=null;venueLoaded=false;accountView='appointments';hide('ns-account-nav');hide('ns-inbox');hide('ns-account-search');hide('ns-inbox-filters');['ns-inbox-list','ns-my-list','ns-owner-list','ns-pending-list','ns-directory-list','ns-admin-grid','ns-manual-contact','ns-manual-time'].forEach(id=>$(id).replaceChildren());['ns-venue-address','ns-venue-directions','ns-venue-phone','ns-manual-name','ns-manual-email','ns-member-name','ns-member-email','ns-member-phone','ns-name'].forEach(id=>$(id).value='');['ns-member-login','ns-manual-note','ns-user','ns-owner-summary','ns-directory-count','ns-inbox-summary'].forEach(id=>$(id).textContent='');
  hide('ns-auth-panel',!!u||!ready);hide('ns-account',!u);hide('ns-verify',!u||u.emailVerified);hide('ns-member',true);hide('ns-owner',true);
  if(!u){msg(open?'Sign in or create an account to request an appointment.':'Online requests are not open yet. Owner sign-in is available.',open?'Inicia sesión o crea una cuenta para solicitar una cita.':'Las solicitudes todavía no están abiertas. La propietaria puede iniciar sesión.');return;}
  $('ns-user').textContent=u.email||tr('Signed in','Sesión iniciada');
@@ -479,6 +479,7 @@ function renderInbox(){
  count.textContent=String(unread.length);count.hidden=!unread.length;
  $('ns-account-inbox').setAttribute('aria-label',tr('Inbox','Bandeja')+(unread.length?', '+unread.length+' '+tr('unread','sin leer'):''));
  $('ns-account-bookings').setAttribute('aria-pressed',String(accountView==='appointments'));$('ns-account-inbox').setAttribute('aria-pressed',String(accountView==='inbox'));
+ hide('ns-account-search',!owner);
  if(accountView!=='inbox')return;
  hide('ns-inbox-filters',!owner);
  const query=owner?field('ns-inbox-search'):'',date=owner?field('ns-inbox-date'):'',type=owner?field('ns-inbox-type'):'all';
@@ -563,6 +564,7 @@ function ownCancellation(a){
 }
 $('ns-account-bookings').addEventListener('click',()=>switchAccount('appointments'));
 $('ns-account-inbox').addEventListener('click',()=>switchAccount('inbox'));
+$('ns-account-search').addEventListener('click',()=>{if(!owner)return;switchAccount('inbox');$('ns-inbox-search').focus({preventScroll:true});});
 $('ns-inbox-read-all').addEventListener('click',()=>markInboxRead(notificationEvents().filter(e=>inboxRead[e.key]!==true).map(e=>e.key)));
 $('ns-venue-form').addEventListener('submit',e=>{e.preventDefault();saveVenue();});
 function render(){if(!visible||!user?.emailVerified)return;hide('ns-account-nav',false);hide('ns-inbox',accountView!=='inbox');hide('ns-owner',!owner||accountView==='inbox');hide('ns-member',owner||accountView==='inbox');renderInbox();if(accountView==='appointments'){owner?renderOwner():renderMember();}}
