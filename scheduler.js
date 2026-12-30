@@ -55,6 +55,7 @@ async function setup(){
 function stopWatch(){unsubs.forEach(unsub=>{try{unsub()}catch{}});unsubs=[];}
 function watch(p,cb){unsubs.push(B.onValue(p,s=>{cb(s.val()||{});},()=>msg('Calendar access is unavailable. Please sign in again or try later.','El calendario no está disponible. Inicia sesión de nuevo o inténtalo más tarde.','error')));}
 function handleUser(u){
+ const label=$('header-signin-label');if(label){label.dataset.en=u?'My account':'Sign in';label.dataset.es=u?'Mi cuenta':'Entrar';label.textContent=label.dataset[lang()];}
  stopWatch();user=u;owner=!!(u&&u.emailVerified&&u.email===OWNER);requests={};slots={};closed={};selectedSlot=null;busy=false;
  hide('ns-auth-panel',!!u||!ready);hide('ns-account',!u);hide('ns-verify',!u||u.emailVerified);hide('ns-member',true);hide('ns-owner',true);
  if(!u){msg(open?'Sign in or create an account to request an appointment.':'Online requests are not open yet. Owner sign-in is available.',open?'Inicia sesión o crea una cuenta para solicitar una cita.':'Las solicitudes todavía no están abiertas. La propietaria puede iniciar sesión.');return;}
@@ -149,8 +150,15 @@ function renderOwner(){
 }
 function render(){if(!visible||!user?.emailVerified)return;owner?renderOwner():renderMember();}
 function uuid(){if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const s=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20);}
-$('ns-open').addEventListener('click',()=>{visible=true;shell.hidden=false;$('ns-open').setAttribute('aria-expanded','true');if(!started)setup();else if(ready)handleUser(auth.currentUser);shell.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});});
-$('ns-close').addEventListener('click',()=>{visible=false;shell.hidden=true;stopWatch();$('ns-open').setAttribute('aria-expanded','false');$('ns-open').focus({preventScroll:true});});
+let lastOpener=$('ns-open');
+function openPanel(fromHeader=false){
+ lastOpener=fromHeader?$('header-signin'):$('ns-open');visible=true;shell.hidden=false;$('ns-open').setAttribute('aria-expanded','true');
+ if(!started)setup();else if(ready)handleUser(auth.currentUser);
+ shell.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:fromHeader?'start':'nearest'});
+}
+$('ns-open').addEventListener('click',()=>openPanel(false));
+$('header-signin')?.addEventListener('click',e=>{e.preventDefault();openPanel(true);});
+$('ns-close').addEventListener('click',()=>{visible=false;shell.hidden=true;stopWatch();$('ns-open').setAttribute('aria-expanded','false');lastOpener?.focus({preventScroll:true});});
 $('ns-auth-form').addEventListener('submit',e=>{e.preventDefault();act(async()=>{await A.signInWithEmailAndPassword(auth,field('ns-email').trim(),field('ns-password'));$('ns-password').value='';});});
 $('ns-create').addEventListener('click',()=>{const form=$('ns-auth-form');if(!form.reportValidity())return;if(field('ns-password').length<8){msg('Use at least eight characters for your new password.','Usa al menos ocho caracteres en tu contraseña.','error');return;}act(async()=>{const c=await A.createUserWithEmailAndPassword(auth,field('ns-email').trim(),field('ns-password'));$('ns-password').value='';await A.sendEmailVerification(c.user);},'Check your inbox for the verification link.','Busca el enlace de verificación en tu correo.');});
 $('ns-reset').addEventListener('click',()=>{if(!$('ns-email').reportValidity())return;act(async()=>{try{await A.sendPasswordResetEmail(auth,field('ns-email').trim());}catch(e){if(e.code!=='auth/user-not-found')throw e;}},'If the email is registered, you will receive a reset link.','Si el correo está registrado, recibirás un enlace.');});
