@@ -45,3 +45,36 @@ await rest('PUT',base+'/'+awardPath('a')+'/redeemedAt',stamp,owner,true);
 await rest('PUT',base+'/'+awardPath('a')+'/redeemedAt',stamp,owner,false);
 await claim(b,'b');
 console.log('PASS: Firebase REST emulator verified coupon rules, legal move proof, one-per-month limit, privacy and redemption.');
+
+// Appointment notes: new optional field on the private request, not public slots.
+const start=Math.ceil((Date.now()+86400000)/900000)*900000,date=new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'America/Los_Angeles'}).format(new Date(start));
+await rest('PUT',base+'/config/open',true,owner);
+for(let i=0;i<5;i++)await rest('PUT',base+'/slots/'+date+'/'+(start+i*900000),{start:start+i*900000,minute:600+i*15,allow:'all'},owner);
+function request(uid,auth,id,slot,notes,pass=true,service='s00'){
+ const rec={uid,email:uid+'@example.test',name:'Member '+uid,service,date,start:slot,duration:15,status:'pending',createdAt:stamp,updatedAt:stamp,...(notes===undefined?{}:{notes})};
+ return rest('PATCH',base,{['requests/'+id]:rec,['slots/'+date+'/'+slot+'/hold']:id,['memberRate/'+uid]:{id,at:stamp}},auth,pass);
+}
+const id=randomUUID(),p=base+'/requests/'+id,notes='Please keep my natural brow shape.\nI prefer a soft arch.';
+await request('a',a,id,start,notes);
+assert.equal((await rest('GET',p,undefined,owner)).notes,notes);
+assert.equal((await rest('GET',p,undefined,a)).notes,notes);
+await rest('GET',p,undefined,b,false);await rest('GET',p,undefined,null,false);
+await rest('GET',base+'/slots/'+date+'/'+start,undefined,b); // slot contains hold, not client notes
+await rest('PATCH',p,{notes:'changed',updatedAt:stamp},owner,false);
+await rest('PATCH',p,{notes:null,updatedAt:stamp},owner,false);
+await rest('PATCH',p,{notes:'changed',updatedAt:stamp},a,false);
+await rest('PATCH',p,{status:'approved',approvedAt:stamp,updatedAt:stamp},owner);
+assert.equal((await rest('GET',p,undefined,owner)).notes,notes);
+await request('b',b,randomUUID(),start+900000,'x'.repeat(501),false);
+await request('b',b,randomUUID(),start+900000,{invalid:true},false);
+const emptyId=randomUUID();await request('b',b,emptyId,start+900000,undefined);assert.equal((await rest('GET',base+'/requests/'+emptyId,undefined,b)).notes,undefined);
+await rest('PATCH',base,{['slots/'+date+'/'+start+'/hold']:null,['requests/'+id+'/status']:'cancelled',['requests/'+id+'/updatedAt']:stamp,['requests/'+id+'/cancelledAt']:stamp,['requests/'+id+'/cancelledBy']:'member',['requests/'+id+'/location']:null},a);
+assert.equal((await rest('GET',p,undefined,a)).notes,notes);
+console.log('PASS: private optional appointment notes, owner approval, receipt preservation, cancellation and 500-character rule.');
+
+for(const [i,service] of ['s47','s48','s49'].entries()){
+ const uid='lash'+i,id=randomUUID(),auth=token(uid),slot=start+(i+2)*900000;
+ await request(uid,auth,id,slot,undefined,i<2,service);
+ if(i<2)assert.equal((await rest('GET',base+'/requests/'+id,undefined,owner)).service,service);
+}
+console.log('PASS: both new lash service IDs accepted; unknown service ID rejected.');
