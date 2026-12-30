@@ -14,8 +14,8 @@ BASE='https://nishathreading143.github.io/Nisha-Threading-Website/'
 BRAND="Nisha's Threading"
 CATEGORIES={
 'threading': ('eyebrow-threading','Eyebrow & Face Threading','Depilación de cejas y rostro con hilo',
-'Find your preferred brow shape and explore individual face-threading services, including full-face threading. View our full price list in Vista, California.',
-'Encuentra tu forma de cejas preferida y explora los servicios de depilación facial con hilo, incluido el rostro completo. Consulta nuestra lista de precios en Vista, California.'),
+'Eyebrow threading for women and men. Find your preferred brow shape and explore face-threading services, including full-face threading. View the price list in Vista, California.',
+'Depilación de cejas con hilo para mujeres y hombres. Encuentra tu forma de cejas preferida y explora la depilación facial con hilo, incluido el rostro completo. Consulta los precios en Vista, California.'),
 'hair': ('hair-services',"Women's Haircuts & Hair Services",'Cortes de cabello y servicios para mujeres',
 'Explore women’s haircuts, trims, layers, styling and root color touch-ups with or without a wash. See prices and request your next hair appointment.',
 'Explora cortes, despuntes, capas, peinados y retoques de color de raíces con o sin lavado. Consulta precios y solicita tu próxima cita.'),
@@ -90,7 +90,7 @@ def render_page(cat,price_html,photo,alt,offers):
 </script></body></html>'''
 def build():
     OUT.mkdir(exist_ok=True)
-    for name in ('scheduler.css','scheduler.js','scheduler-owner.css','scheduler-owner.js','scheduler-inbox.css','scheduler-inbox.js','category.css','manifest.webmanifest'):
+    for name in ('scheduler.css','scheduler.js','scheduler-owner.css','scheduler-owner.js','scheduler-inbox.css','scheduler-inbox.js','category.css','manifest.webmanifest','site-experience.css','site-experience.js'):
         shutil.copy2(ROOT/name,OUT/name)
     brand=OUT/'brand';brand.mkdir(exist_ok=True)
     assets=json.loads((ROOT/'brand-assets.json').read_text(encoding='utf-8'))
