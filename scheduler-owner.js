@@ -1,0 +1,424 @@
+(() => {
+'use strict';
+const $=id=>document.getElementById(id), shell=$('ns-shell');
+if(!shell)return;
+const OWNER='nishathreading143@gmail.com',ZONE='America/Los_Angeles',D=900000,HORIZON=60;
+const config={apiKey:'AIzaSyBy9O2lWBVni5UCQzHp6Q5iq4siProujKE',authDomain:'nisha-threading-website.firebaseapp.com',databaseURL:'https://nisha-threading-website-default-rtdb.firebaseio.com',projectId:'nisha-threading-website',storageBucket:'nisha-threading-website.firebasestorage.app',messagingSenderId:'24198526859',appId:'1:24198526859:web:13de5e87f0f4567f20e18e'};
+const services=[...document.querySelectorAll('.price-list li span[data-en]')].map((el,i)=>({id:'s'+String(i).padStart(2,'0'),en:el.dataset.en,es:el.dataset.es,restricted:(i>=22&&i<=29)||i>=38}));
+const lang=()=>document.documentElement.lang==='es'?'es':'en',tr=(en,es)=>lang()==='es'?es:en;
+const copy={
+ pending:['Pending approval','Pendiente de aprobación'],approved:['Approved','Aprobada'],rejected:['Declined','Rechazada'],cancelled:['Cancelled','Cancelada'],
+};
+let app,auth,db,A,B,user=null,owner=false,ready=false,started=false,open=false,visible=false,unsubs=[],offset=0,slots={},closed={},requests={},selectedDate='',month='',selectedSlot=null,busy=false;
+const field=id=>$(id).value;
+function msg(en,es,type=''){const n=$('ns-status');n.textContent=tr(en,es);n.className='ns-status'+(type?' is-'+type:'');}
+function clearMsg(){$('ns-status').textContent='';}
+function hide(id,value=true){$(id).hidden=value;}
+function el(tag,text,cls){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x;}
+function btn(text,cls,handler){const x=el('button',text,cls);x.type='button';x.addEventListener('click',handler);return x;}
+const now=()=>Date.now()+offset;
+const dateFmt=new Intl.DateTimeFormat('en-US',{timeZone:ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function parts(ms){return Object.fromEntries(dateFmt.formatToParts(new Date(ms)).map(p=>[p.type,p.value]));}
+function laDate(ms=now()){let p=parts(ms);return p.year+'-'+p.month+'-'+p.day;}
+function addDays(d,n){let x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
+function monthOf(d){return d.slice(0,7);}
+function monthAdd(m,n){const x=new Date(m+'-01T00:00:00Z');x.setUTCMonth(x.getUTCMonth()+n);return x.toISOString().slice(0,7);}
+function dayLabel(d){return new Intl.DateTimeFormat(lang()==='es'?'es-US':'en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric',year:'numeric'}).format(new Date(d+'T00:00:00Z'));}
+function timeLabel(ms){return new Intl.DateTimeFormat(lang()==='es'?'es-US':'en-US',{timeZone:ZONE,hour:'numeric',minute:'2-digit'}).format(new Date(ms));}
+function epoch(date,minute){
+ const [y,m,d]=date.split('-').map(Number),h=Math.floor(minute/60),min=minute%60;
+ const target=Date.UTC(y,m-1,d,h,min);let guess=target;
+ for(let i=0;i<3;i++){const p=parts(guess);guess+=target-Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);}
+ return guess;
+}
+function sameMonday(d){return new Date(d+'T00:00:00Z').getUTCDay()===1;}
+function service(id){return services.find(s=>s.id===id);}
+function serviceLabel(id){return service(id)?.[lang()]||id;}
+function statusLabel(s){return copy[s]?tr(...copy[s]):s;}
+function isActive(a){return a.status==='pending'||a.status==='approved';}
+const path=(p='')=>B.ref(db,'schedulerV1'+(p?'/'+p:''));
+async function setup(){
+ if(started)return;started=true;
+ msg('Connecting to the appointment calendar…','Conectando al calendario de citas…');
+ try{
+  const v='11.10.0',sdk='https://www.gstatic.com/firebasejs/'+v+'/';
+  const [F,Auth,Database]=await Promise.all([import(sdk+'firebase-app.js'),import(sdk+'firebase-auth.js'),import(sdk+'firebase-database.js')]);A=Auth;B=Database;
+  app=F.getApps().find(x=>x.name==='nisha-booking')||F.initializeApp(config,'nisha-booking');
+  auth=A.getAuth(app);db=B.getDatabase(app);auth.languageCode=lang();
+  // A successful config read confirms the required scheduler rules are installed.
+  const cfg=await B.get(path('config'));open=cfg.val()?.open===true;ready=true;
+  clearMsg();A.onAuthStateChanged(auth,u=>handleUser(u));
+  B.onValue(B.ref(db,'.info/serverTimeOffset'),s=>{offset=Number(s.val())||0;});
+ }catch(e){ready=false;started=false;msg('Online scheduling is being activated. Please check back soon.','Estamos activando las citas en línea. Vuelve pronto.');}
+
+}
+function stopWatch(){unsubs.forEach(unsub=>{try{unsub()}catch{}});unsubs=[];}
+function watch(p,cb){unsubs.push(B.onValue(p,s=>{cb(s.val()||{});},()=>msg('Calendar access is unavailable. Please sign in again or try later.','El calendario no está disponible. Inicia sesión de nuevo o inténtalo más tarde.','error')));}
+function handleUser(u){
+ const label=$('header-signin-label');if(label){label.dataset.en=u?'My account':'Sign in';label.dataset.es=u?'Mi cuenta':'Entrar';label.textContent=label.dataset[lang()];}
+ stopWatch();user=u;owner=!!(u&&u.emailVerified&&u.email===OWNER);requests={};slots={};closed={};selectedSlot=null;busy=false;members={};memberProfile=null;directoryReady=null;memberEditId=null;manualEditId=null;shell.classList.toggle('is-owner',owner);hide('ns-member-form');hide('ns-manual-form');
+ hide('ns-auth-panel',!!u||!ready);hide('ns-account',!u);hide('ns-verify',!u||u.emailVerified);hide('ns-member',true);hide('ns-owner',true);
+ if(!u){msg(open?'Sign in or create an account to request an appointment.':'Online requests are not open yet. Owner sign-in is available.',open?'Inicia sesión o crea una cuenta para solicitar una cita.':'Las solicitudes todavía no están abiertas. La propietaria puede iniciar sesión.');return;}
+ $('ns-user').textContent=u.email||tr('Signed in','Sesión iniciada');
+ if(!u.emailVerified){msg('Send or resend a verification email to the address shown above. Check Spam if it does not arrive.','Envía o reenvía el correo de verificación a la dirección indicada. Revisa el correo no deseado si no llega.');return;}
+ if(!visible)return;
+ clearMsg();
+ if(owner){hide('ns-owner',false);$('ns-owner-date').value=$('ns-owner-date').value||laDate();}
+ else{hide('ns-member',false);selectedDate=selectedDate||laDate();month=month||monthOf(selectedDate);if(u.displayName&&!field('ns-name'))$('ns-name').value=u.displayName;}
+ watch(path('config'),val=>{open=val.open===true;render();});
+ watch(path('slots'),val=>{slots=val;render();});
+ watch(path('closedDays'),val=>{closed=val;render();});
+ const q=owner?path('requests'):B.query(path('requests'),B.orderByChild('uid'),B.equalTo(u.uid));
+ watch(q,val=>{requests=val;render();});
+ watchDirectory(u);
+ render();
+}
+function withBusy(cond){busy=cond;['ns-publish','ns-toggle','ns-close-day','ns-create','ns-reset','ns-send-verify','ns-refresh-verify','ns-member-save','ns-member-add','ns-manual-save'].forEach(id=>$(id).disabled=cond);if(visible&&user?.emailVerified)render();}
+async function act(task,successEn,successEs){
+ if(busy)return;withBusy(true);clearMsg();
+ try{await task();if(successEn)msg(successEn,successEs,'success');}
+ catch(e){
+ const code=String(e?.code||'');
+ if(code.startsWith('auth/')){
+ const messages={
+ 'auth/invalid-credential':['Sign-in failed. Check your email and password or reset your password.','No se pudo iniciar sesión. Revisa tu correo y contraseña o restablece tu contraseña.'],
+ 'auth/wrong-password':['Sign-in failed. Check your password or reset it.','No se pudo iniciar sesión. Revisa o restablece la contraseña.'],
+ 'auth/user-not-found':['Sign-in failed. Check your email and password or create an account.','No se pudo iniciar sesión. Revisa tu correo y contraseña o crea una cuenta.'],
+ 'auth/email-already-in-use':['An account already exists for this address. Sign in or reset your password.','Ya hay una cuenta para este correo. Inicia sesión o restablece la contraseña.'],
+ 'auth/too-many-requests':['Firebase has temporarily limited repeated requests. Please wait before trying again.','Firebase limitó temporalmente las solicitudes repetidas. Espera antes de intentarlo otra vez.'],
+ 'auth/quota-exceeded':['Firebase email quota has been reached. Please try again later or contact the salon.','Se alcanzó el límite de correo de Firebase. Inténtalo más tarde o contacta al salón.'],
+ 'auth/network-request-failed':['Could not reach Firebase. Check your connection and retry.','No se pudo conectar con Firebase. Revisa tu conexión e inténtalo de nuevo.'],
+ 'auth/unauthorized-domain':['This website domain is not authorized in Firebase Authentication. Please contact the salon.','Este dominio no está autorizado en Firebase Authentication. Contacta al salón.'],
+ 'auth/operation-not-allowed':['This account action is not enabled in Firebase Authentication. Please contact the salon.','Esta acción no está habilitada en Firebase Authentication. Contacta al salón.'],
+ 'auth/requires-recent-login':['Please sign out and sign in again, then retry.','Cierra sesión e inicia sesión de nuevo para intentarlo otra vez.'],
+ 'auth/user-token-expired':['Your sign-in session expired. Please sign in again.','Tu sesión caducó. Inicia sesión nuevamente.'],
+ 'auth/invalid-email':['Check that your email address is spelled correctly.','Comprueba que tu correo esté escrito correctamente.']
+ };const detail=messages[code]||['Firebase could not complete the account action. Please retry or share this error with the salon.','Firebase no pudo completar la acción. Inténtalo de nuevo o comparte este error con el salón.'];
+ msg(detail[0]+' ('+code+')',detail[1]+' ('+code+')','error');
+ }
+ else msg('Unable to complete the action. The slot may have changed, or the calendar may not be activated. Refresh the calendar and try again.','No se pudo completar. Es posible que el horario haya cambiado o que el calendario no esté activado. Actualiza e inténtalo de nuevo.','error');
+ }
+ finally{withBusy(false);}
+}
+function renderServices(){
+ let old=field('ns-service');$('ns-service').replaceChildren();
+ services.forEach(s=>{const o=el('option',s[lang()]);o.value=s.id;$('ns-service').append(o);});
+ if(services.some(s=>s.id===old))$('ns-service').value=old;
+}
+function available(date,code){
+ if(!activeMember()||!open||closed[date]||date<laDate()||date>addDays(laDate(),HORIZON-1))return [];
+ const s=service(code);return Object.values(slots[date]||{}).filter(x=>x.start>now()&&!x.hold&&(x.allow==='all'||s?.restricted)).sort((a,b)=>a.start-b.start);
+}
+function dayGrid(){
+ const today=laDate(),last=addDays(today,HORIZON-1);
+ if(!month)month=monthOf(today);
+ const first=month+'-01',firstDay=new Date(first+'T00:00:00Z').getUTCDay(),days=new Date(monthAdd(month,1)+'-01T00:00:00Z');days.setUTCDate(0);
+ $('ns-month').textContent=new Intl.DateTimeFormat(lang()==='es'?'es-US':'en-US',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(first+'T00:00:00Z'));
+ $('ns-prev').disabled=month<=monthOf(today);$('ns-next').disabled=month>=monthOf(last);
+ $('ns-prev').setAttribute('aria-label',tr('Previous month','Mes anterior'));$('ns-next').setAttribute('aria-label',tr('Next month','Mes siguiente'));
+ const weekdays=lang()==='es'?['D','L','M','X','J','V','S']:['S','M','T','W','T','F','S'];$('ns-week').replaceChildren(...weekdays.map(d=>el('span',d)));
+ const grid=$('ns-calendar');grid.replaceChildren();
+ for(let i=0;i<firstDay;i++)grid.append(el('span',''));
+ for(let i=1;i<=days.getUTCDate();i++){
+  const date=month+'-'+String(i).padStart(2,'0'),ok=available(date,field('ns-service')).length>0;
+  const x=btn(i,'ns-day'+(ok?' is-open':'')+(date===selectedDate?' is-selected':''),()=>{selectedDate=date;selectedSlot=null;clearMsg();renderMember();});
+  x.disabled=!ok;x.setAttribute('aria-label',dayLabel(date)+(ok?', '+tr('available','disponible'):', '+tr('unavailable','no disponible')));x.setAttribute('aria-pressed',String(date===selectedDate));grid.append(x);
+ }
+}
+function appointmentCard(a,admin=false){
+ const card=el('div',undefined,'ns-appt'),head=el('div',undefined,'ns-appt-head');head.append(el('strong',serviceLabel(a.service)),el('span',statusLabel(a.status),'ns-tag '+a.status));card.append(head);
+ card.append(el('div',dayLabel(a.date)+' · '+timeLabel(a.start)+' – '+timeLabel(a.start+a.duration*60000)+' · '+a.duration+' '+tr('min','min')));
+ if(admin){card.id='ns-appt-'+a.id;card.tabIndex=-1;card.append(el('small',a.name+(a.email?' · '+a.email:'')));}
+ if(admin&&isActive(a)){
+  let edits=el('div',undefined,'ns-edit'),label=el('label'),input=el('input');label.append(el('span',tr('Duration (minutes)','Duración (minutos)')));input.type='number';input.min=5;input.max=240;input.step=5;input.value=a.duration;label.append(input);edits.append(label);
+  const save=btn(tr('Save length','Guardar duración'),'ns-secondary',()=>{const v=Number(input.value);if(!input.checkValidity()||!Number.isInteger(v)){msg('Choose a duration from 5 to 240 minutes, in 5-minute steps.','Elige una duración de 5 a 240 minutos, en intervalos de 5.','error');return;}editAppointment(a.id,'duration',v);});
+  save.disabled=busy;edits.append(save);if(directoryReady===true){const change=btn(tr('Edit details / reschedule','Editar detalles / reprogramar'),'ns-secondary',()=>openManual(a.date,a.start,a.id));change.disabled=busy;edits.append(change);}
+  if(a.status==='pending'){const okay=btn(tr('Approve','Aprobar'),'ns-primary',()=>editAppointment(a.id,'approved'));okay.disabled=busy;edits.append(okay);const reject=btn(tr('Decline','Rechazar'),'ns-secondary',()=>{if(window.confirm(tr('Decline this request and release its time?','¿Rechazar esta solicitud y liberar su hora?')))editAppointment(a.id,'rejected');});reject.disabled=busy;edits.append(reject);}
+  else{const cancel=btn(tr('Cancel appointment','Cancelar cita'),'ns-secondary',()=>{if(window.confirm(tr('Cancel this appointment and release its time?','¿Cancelar esta cita y liberar su hora?')))editAppointment(a.id,'cancelled');});cancel.disabled=busy;edits.append(cancel);}
+  card.append(edits);
+ }
+ return card;
+}
+function allRequests(){return Object.entries(requests).map(([id,v])=>({...v,id})).sort((a,b)=>a.start-b.start);}
+function renderMember(){
+ if(!user?.emailVerified||owner)return;
+ dayGrid();
+ $('ns-selected-date').textContent=selectedDate?dayLabel(selectedDate):tr('Choose a date','Elige una fecha');
+ const choices=available(selectedDate,field('ns-service'));if(!choices.some(s=>s.start===selectedSlot))selectedSlot=null;
+ const wrap=$('ns-slots');wrap.replaceChildren();
+ if(!choices.length)wrap.append(el('span',!activeMember()?tr('Your booking access is deactivated. Contact the salon for assistance.','Tu acceso a reservas está desactivado. Contacta al salón.'):!open?tr('Online appointment requests are currently closed.','Las solicitudes están cerradas.'):sameMonday(selectedDate)&&!service(field('ns-service'))?.restricted?tr('Mondays are reserved for permanent brows and facials.','Los lunes se reservan para cejas permanentes y faciales.'):tr('No available times. Choose another date.','No hay horas disponibles. Elige otra fecha.'),'ns-empty'));
+ for(const s of choices){const b=btn(timeLabel(s.start),'ns-time'+(s.start===selectedSlot?' is-selected':''),()=>{selectedSlot=s.start;renderMember();});b.setAttribute('aria-pressed',String(s.start===selectedSlot));wrap.append(b);}
+ $('ns-submit').disabled=busy||!selectedSlot||!open;
+ const list=$('ns-my-list');list.replaceChildren();
+ const own=allRequests();if(!own.length)list.append(el('p',tr('You have no appointment requests yet.','Todavía no tienes solicitudes.')));
+ else own.forEach(a=>list.append(appointmentCard(a)));
+}
+// Owner control center, using the same atomic Realtime Database slot holds.
+let adminView='day',adminTab='calendar',members={},memberProfile=null,directoryReady=null,memberEditId=null,manualEditId=null;
+const activeMember=()=>memberProfile?.active!==false;
+const currentOwnerDate=()=>field('ns-owner-date')||laDate();
+const dateObj=d=>new Date(d+'T00:00:00Z');
+const monthLabel=d=>new Intl.DateTimeFormat(lang()==='es'?'es-US':'en-US',{timeZone:'UTC',month:'long',year:'numeric'}).format(dateObj(d));
+const shortDay=d=>new Intl.DateTimeFormat(lang()==='es'?'es-US':'en-US',{timeZone:'UTC',weekday:'short',month:'numeric',day:'numeric'}).format(dateObj(d));
+const daySlots=(d)=>Object.values(slots[d]||{}).sort((a,b)=>a.start-b.start);
+const startOfWeek=d=>addDays(d,-dateObj(d).getUTCDay());
+const dayStats=(d)=>{const entries=allRequests().filter(a=>a.date===d&&isActive(a)),ss=daySlots(d);return {pending:entries.filter(a=>a.status==='pending').length,approved:entries.filter(a=>a.status==='approved').length,held:ss.filter(s=>s.hold).length,total:ss.length,free:closed[d]?0:ss.filter(s=>s.start>now()&&!s.hold).length};};
+function selectOwnerDate(date,view=adminView){$('ns-owner-date').value=date;adminView=view;renderOwner();}
+function highlightBooking(date,id){
+ selectOwnerDate(date,'day');const card=document.getElementById('ns-appt-'+id);
+ if(card){card.dataset.highlight='true';card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});card.focus({preventScroll:true});}
+}
+function renderAdminCalendar(date){
+ const grid=$('ns-admin-grid'),period=$('ns-owner-period');grid.replaceChildren();
+ document.querySelectorAll('.ns-view-switch [data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===adminView)));
+ $('ns-owner-prev').setAttribute('aria-label',tr('Previous '+adminView,'Periodo anterior'));
+ $('ns-owner-next').setAttribute('aria-label',tr('Next '+adminView,'Periodo siguiente'));
+ if(adminView==='month'){
+  period.textContent=monthLabel(date);const wrap=el('div',undefined,'ns-month-owner'),first=monthOf(date)+'-01',last=addDays(monthAdd(monthOf(date),1)+'-01',-1),weekdays=lang()==='es'?['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  weekdays.forEach(w=>wrap.append(el('div',w,'ns-month-weekday')));
+  for(let i=0;i<dateObj(first).getUTCDay();i++)wrap.append(el('div','','ns-month-cell is-outside'));
+  for(let d=first;d<=last;d=addDays(d,1)){
+   const day=d,t=dayStats(day),unavailable=closed[day]||!t.total||day<laDate();
+   const b=btn(undefined,'ns-month-cell'+(unavailable?' is-unavailable':'')+(day===date?' is-selected':''),()=>selectOwnerDate(day,'day'));
+   b.append(el('span',String(dateObj(day).getUTCDate()),'ns-month-number'));
+   const counts=el('div',undefined,'ns-month-count');if(t.approved)counts.append(el('b',t.approved+' '+tr('booked','citas')));if(t.pending)counts.append(el('b',t.pending+' '+tr('pending','pend.'),'ns-month-pending'));if(counts.childElementCount)b.append(counts);
+   b.append(el('small',closed[day]?tr('Closed','Cerrado'):!t.total?tr('Unpublished','Sin publicar'):day<laDate()?tr('Past','Pasado'):t.free+' '+tr('free','libres')));
+   if(t.total){const meter=el('div',undefined,'ns-fill-meter'),fill=el('i');fill.style.width=Math.min(100,100*t.held/t.total)+'%';meter.append(fill);b.append(meter);}
+   b.setAttribute('aria-label',dayLabel(day)+', '+t.approved+' '+tr('confirmed','confirmadas')+', '+t.pending+' '+tr('pending','pendientes')+', '+t.free+' '+tr('available slots','bloques disponibles'));
+   wrap.append(b);
+  }
+  grid.append(wrap);return;
+ }
+ const days=adminView==='day'?[date]:Array.from({length:7},(_,i)=>addDays(startOfWeek(date),i));
+ period.textContent=adminView==='day'?dayLabel(date):shortDay(days[0])+' – '+shortDay(days[6])+', '+dateObj(days[6]).getUTCFullYear();
+ const timeline=el('div',undefined,'ns-timeline '+(adminView==='day'?'is-day':'is-week'));
+ timeline.append(el('div',tr('Time','Hora'),'ns-timeline-cell ns-time-axis ns-cal-header'));
+ for(const day of days){
+  const t=dayStats(day),b=btn(undefined,'ns-timeline-cell ns-cal-header'+(day===date?' is-selected':''),()=>selectOwnerDate(day,'day'));
+  b.append(el('strong',shortDay(day)),el('small',closed[day]?tr('Closed','Cerrado'):!t.total?tr('Unpublished','Sin publicar'):(t.approved+t.pending)+' '+tr('booked','citas')+' · '+t.free+' '+tr('free','libres')));timeline.append(b);
+ }
+ for(let m=600;m<1140;m+=15){
+  const stamp=epoch(days[0],m);timeline.append(el('div',timeLabel(stamp),'ns-timeline-cell ns-time-axis'));
+  for(const day of days){
+   const t=epoch(day,m),s=slots[day]?.[t],a=s?.hold?requests[s.hold]:null;
+   if(s?.hold){
+    const heldId=s.hold,b=btn(undefined,'ns-timeline-cell '+(a?.status==='approved'?'is-approved':'is-pending'),()=>highlightBooking(day,heldId));
+    b.append(el('strong',a?(t===a.start?a.name:'↳ '+a.name):tr('Reserved','Reservado')));
+    if(a&&(t===a.start||adminView==='day'))b.append(el('small',serviceLabel(a.service)+(t===a.start?' · '+a.duration+' min':'')));
+    b.setAttribute('aria-label',dayLabel(day)+' '+timeLabel(t)+', '+(a?a.name+', '+serviceLabel(a.service)+', '+statusLabel(a.status):tr('Reserved','Reservado')));
+    timeline.append(b);
+   }else{
+    const free=!!s&&!closed[day]&&t>now()&&day<=addDays(laDate(),HORIZON-1),label=free?(sameMonday(day)?tr('Brows / facials','Cejas / faciales'):tr('Available','Disponible')):closed[day]?tr('Closed','Cerrado'):!s?tr('Unpublished','Sin publicar'):tr('Unavailable','No disponible');
+    if(free&&directoryReady){const b=btn(label,'ns-timeline-cell is-free',()=>openManual(day,t));b.setAttribute('aria-label',dayLabel(day)+' '+timeLabel(t)+', '+label);timeline.append(b);}else timeline.append(el('div',label,'ns-timeline-cell '+(free?'is-free':'is-unavailable')));
+   }
+  }
+ }
+ grid.append(timeline);
+}
+function ownerPeriodShift(dir){
+ const d=currentOwnerDate(),newDate=adminView==='day'?addDays(d,dir):adminView==='week'?addDays(d,dir*7):monthAdd(monthOf(d),dir)+'-01';
+ selectOwnerDate(newDate);
+}
+function switchOwnerTab(tab){
+ adminTab=tab;hide('ns-admin-calendar',tab!=='calendar');hide('ns-admin-members',tab!=='members');
+ $('ns-tab-calendar').setAttribute('aria-pressed',String(tab==='calendar'));$('ns-tab-members').setAttribute('aria-pressed',String(tab==='members'));renderOwner();
+}
+function directoryEntries(){
+ const data=Object.fromEntries(Object.entries(members).map(([id,v])=>[id,{...v,id}]));
+ // Bring previously booked, verified members into view even before their next sign-in.
+ for(const a of allRequests()){
+  if(a.source==='manual'||!a.uid||a.uid.startsWith('walkin_')||a.uid.startsWith('contact_')||a.email===OWNER||!a.email||data[a.uid])continue;
+  data[a.uid]={id:a.uid,kind:'member',name:a.name,email:a.email,loginEmail:a.email,phone:'',active:true,createdAt:a.createdAt,legacy:true};
+ }
+ return Object.values(data).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+}
+function memberById(id){return directoryEntries().find(m=>m.id===id);}
+async function registerProfile(u){
+ if(!u||u.email===OWNER||!u.emailVerified)return;
+ try{
+  const ref=path('members/'+u.uid),val=(await B.get(ref)).val(),stamp=B.serverTimestamp();
+  if(auth.currentUser?.uid!==u.uid)return;
+  if(!val){const n=(u.displayName||u.email.split('@')[0]||'Member').trim().slice(0,80);await B.set(ref,{kind:'member',name:n.length>=2?n:'Member',email:u.email,loginEmail:u.email,phone:'',active:true,createdAt:stamp,updatedAt:stamp});}
+  else if(val.loginEmail!==u.email&&val.kind==='member')await B.update(ref,{loginEmail:u.email,updatedAt:stamp});
+ }catch(e){/* Existing rules may not have the directory yet. Booking rules remain authoritative. */}
+}
+function watchDirectory(u){
+ const p=owner?path('members'):path('members/'+u.uid);
+ unsubs.push(B.onValue(p,s=>{
+  directoryReady=true;if(owner)members=s.val()||{};else{memberProfile=s.val()||null;if(memberProfile?.name&&!field('ns-name'))$('ns-name').value=memberProfile.name;}
+  render();
+ },()=>{directoryReady=false;if(owner)renderOwner();}));
+ if(!owner)registerProfile(u);
+}
+function renderDirectory(){
+ hide('ns-directory-disabled',directoryReady!==false);hide('ns-directory-content',directoryReady!==true);
+ if(directoryReady!==true)return;
+ const query=field('ns-member-search').trim().toLowerCase(),filter=field('ns-member-filter'),all=directoryEntries(),filtered=all.filter(m=>(filter==='all'||(filter==='active')===(m.active!==false))&&(!query||[m.name,m.email,m.loginEmail,m.phone].join(' ').toLowerCase().includes(query)));
+ $('ns-directory-count').textContent=filtered.length+' '+tr('of','de')+' '+all.length+' '+tr('members and contacts','miembros y contactos');
+ $('ns-member-search').placeholder=tr('Name, email or phone','Nombre, correo o teléfono');
+ const list=$('ns-directory-list');list.replaceChildren();if(!filtered.length){list.append(el('p',tr('No matching members or contacts. Add a contact or wait for a verified member to sign in.','No hay coincidencias. Agrega un contacto o espera que un miembro verificado inicie sesión.')));return;}
+ for(const m of filtered){
+  const c=el('div',undefined,'ns-directory-card'),head=el('div',undefined,'ns-appt-head'),kind=el('div',m.kind==='member'?tr('Verified account','Cuenta verificada'):tr('Contact only','Solo contacto'),'ns-member-kind');
+  head.append(el('strong',m.name),el('span',m.active===false?tr('Deactivated','Desactivado'):tr('Active','Activo'),'ns-tag '+(m.active===false?'cancelled':'approved')));c.append(kind,head);
+  if(m.email)c.append(el('small',m.email));if(m.phone)c.append(el('small',m.phone));if(m.kind==='member'&&m.loginEmail!==m.email)c.append(el('small',tr('Sign-in email: ','Correo de acceso: ')+m.loginEmail));
+  const actions=el('div',undefined,'ns-actions'),edit=btn(tr('Edit','Editar'),'ns-secondary',()=>openMemberForm(m.id)),book=btn(tr('Book for customer','Crear cita'),'ns-secondary',()=>{switchOwnerTab('calendar');openManual(currentOwnerDate(),null,null,m.id);}),toggle=btn(m.active===false?tr('Reactivate','Reactivar'):tr('Deactivate','Desactivar'),'ns-secondary',()=>toggleMember(m.id));
+  edit.disabled=busy;toggle.disabled=busy;book.disabled=busy||m.active===false;actions.append(edit,book,toggle);c.append(actions);list.append(c);
+ }
+}
+function openMemberForm(id=null){
+ if(!owner||directoryReady!==true)return;memberEditId=id;const m=id?memberById(id):null;
+ $('ns-member-form-title').textContent=m?tr('Edit member','Editar miembro'):tr('Add contact','Agregar contacto');
+ $('ns-member-login').textContent=m?.kind==='member'?tr('Verified sign-in email: ','Correo de acceso verificado: ')+m.loginEmail:tr('A contact does not create a sign-in account. The customer can register and verify their own email.','Un contacto no crea una cuenta de acceso. El cliente puede registrarse y verificar su correo.');
+ $('ns-member-name').value=m?.name||'';$('ns-member-email').value=m?.email||'';$('ns-member-phone').value=m?.phone||'';
+ hide('ns-member-form',false);$('ns-member-form').scrollIntoView({behavior:'smooth',block:'nearest'});$('ns-member-name').focus({preventScroll:true});
+}
+function buildMember(m,changes){
+ const stamp=B.serverTimestamp();return {kind:m?.kind||'contact',name:m?.name||'',email:m?.email||'',loginEmail:m?.loginEmail||'',phone:m?.phone||'',active:m?.active!==false,createdAt:m?.createdAt||stamp,updatedAt:stamp,...changes};
+}
+function toggleMember(id){
+ const m=memberById(id);if(!owner||directoryReady!==true||!m||busy)return;const active=m.active===false;
+ if(!active&&!window.confirm(tr('Deactivate booking access for '+m.name+'? Existing appointments and history will be kept.','¿Desactivar el acceso de '+m.name+'? Sus citas e historial se conservarán.')))return;
+ act(async()=>{const existing=(await B.get(path('members/'+id))).val();await B.set(path('members/'+id),buildMember(existing||m,{active}));},active?'Booking access restored.':'Booking access deactivated; existing appointments were kept.',active?'Acceso restaurado.':'Acceso desactivado; se conservaron las citas existentes.');
+}
+function renderManualServices(){
+ const old=field('ns-manual-service');const s=$('ns-manual-service');s.replaceChildren();
+ for(const item of services){const o=el('option',item[lang()]);o.value=item.id;s.append(o);}
+ if(services.some(x=>x.id===old))s.value=old;
+}
+function renderManualContacts(){
+ const sel=$('ns-manual-contact'),old=sel.value;sel.replaceChildren();const opt=el('option',tr('Unlisted / walk-in customer','Cliente sin registro'));opt.value='';sel.append(opt);
+ for(const m of directoryEntries().filter(x=>x.active!==false)){const o=el('option',m.name+(m.email?' · '+m.email:''));o.value=m.id;sel.append(o);}
+ if([...sel.options].some(x=>x.value===old))sel.value=old;
+}
+function durationOK(n){return Number.isInteger(n)&&n>=5&&n<=240&&n%5===0;}
+function canFit(day,start,duration,code,id,dayData=slots[day]||{}){
+ const a=id?requests[id]:null,same=a?.date===day&&a?.start===start;
+ if(!durationOK(duration)||(!same&&(start<=now()||day>addDays(laDate(),HORIZON-1)||closed[day])))return false;
+ for(let t=start;t<start+duration*60000;t+=D){const s=dayData[t];if(!s||s.hold&&s.hold!==id||!(s.allow==='all'||service(code)?.restricted))return false;}
+ return true;
+}
+function renderManualTimes(preferred=null){
+ if($('ns-manual-form').hidden)return;const day=field('ns-manual-date'),duration=Number(field('ns-manual-duration')),code=field('ns-manual-service'),select=$('ns-manual-time'),old=preferred??select.value;
+ select.replaceChildren();const placeholder=el('option',tr('Choose an available start time','Elige una hora disponible'));placeholder.value='';select.append(placeholder);
+ const choices=daySlots(day).filter(s=>canFit(day,s.start,duration,code,manualEditId));for(const s of choices){const o=el('option',timeLabel(s.start));o.value=String(s.start);select.append(o);}
+ if(choices.some(s=>String(s.start)===String(old)))select.value=String(old);
+ $('ns-manual-note').textContent=!choices.length?tr('No fitting slots. Publish availability, choose another date or shorten the duration.','No hay bloques adecuados. Publica disponibilidad, elige otra fecha o reduce la duración.'):tr('The full appointment length will be reserved in the calendar.','La duración completa quedará reservada en el calendario.');
+ $('ns-manual-save').disabled=busy||!select.value||!directoryReady;
+}
+function openManual(day,start=null,id=null,contact=null){
+ if(!owner||directoryReady!==true)return;manualEditId=id;const a=id?requests[id]:null;
+ $('ns-manual-title').textContent=id?tr('Edit appointment','Editar cita'):tr('Add confirmed appointment','Agregar cita confirmada');
+ hide('ns-manual-contact-label',!!id);renderManualServices();renderManualContacts();$('ns-manual-contact').value=contact||'';
+ $('ns-manual-name').value=a?.name||'';$('ns-manual-email').value=a?.email||'';
+ $('ns-manual-email').disabled=!!id&&!(a?.source==='manual'&&(a.uid.startsWith('walkin_')||a.uid.startsWith('contact_')));
+ $('ns-manual-date').value=a?.date||day||laDate();$('ns-manual-duration').value=a?.duration||15;$('ns-manual-service').value=a?.service||(sameMonday(day)?services.find(s=>s.restricted)?.id:services[0]?.id)||'';
+ if(contact){const m=memberById(contact);if(m){$('ns-manual-name').value=m.name;$('ns-manual-email').value=m.email||m.loginEmail||'';}}
+ hide('ns-manual-form',false);renderManualTimes(a?.start??start);$('ns-manual-form').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function closeManual(){manualEditId=null;hide('ns-manual-form');}
+async function saveManual(){
+ if(!owner||!directoryReady||busy)return;
+ const id=manualEditId||uuid(),editing=!!manualEditId,day=field('ns-manual-date'),start=Number(field('ns-manual-time')),duration=Number(field('ns-manual-duration')),code=field('ns-manual-service'),name=field('ns-manual-name').trim().replace(/\s+/g,' '),email=field('ns-manual-email').trim(),contact=memberById(field('ns-manual-contact'));
+ if(name.length<2||!start||!canFit(day,start,duration,code,manualEditId)){msg('Select a fitting time and valid customer name.','Elige una hora disponible y un nombre válido.','error');return;}
+ act(async()=>{
+  const old=editing?(await B.get(path('requests/'+id))).val():null;if(editing&&(!old||!isActive(old)))throw Error('No active request');
+  const target=(await B.get(path('slots/'+day))).val()||{},previous=old&&old.date!==day?(await B.get(path('slots/'+old.date))).val()||{}:target,updates={};
+  if(!canFit(day,start,duration,code,manualEditId,target))throw Error('Conflict');
+  // Claim every new slot; release only this appointment's own old slots.
+  for(let t=start;t<start+duration*60000;t+=D){if(target[t]?.hold!==id)updates['slots/'+day+'/'+t+'/hold']=id;}
+  if(old)for(let t=old.start;t<old.start+old.duration*60000;t+=D){if((old.date!==day||t<start||t>=start+duration*60000)&&previous[t]?.hold===id)updates['slots/'+old.date+'/'+t+'/hold']=null;}
+  const stamp=B.serverTimestamp();
+  if(old){
+   const changes={name,date:day,start,duration,service:code,updatedAt:stamp};if(old.source==='manual'&&(old.uid.startsWith('walkin_')||old.uid.startsWith('contact_')))changes.email=email;
+   for(const [k,v] of Object.entries(changes))updates['requests/'+id+'/'+k]=v;
+  }else{
+   updates['requests/'+id]={uid:contact?.id||'walkin_'+uuid(),email:contact?.kind==='member'?contact.loginEmail:email,name,service:code,date:day,start,duration,status:'approved',source:'manual',createdAt:stamp,updatedAt:stamp};
+  }
+  await B.update(path(),updates);closeManual();$('ns-owner-date').value=day;adminView='day';
+ },editing?'Appointment updated and calendar slots moved.':'Confirmed appointment added to the calendar.',editing?'Cita actualizada y horario reservado.':'Cita confirmada agregada al calendario.');
+}
+function renderOwner(){
+ if(!owner)return;
+ const date=currentOwnerDate();$('ns-toggle').textContent=open?tr('Pause new requests','Pausar nuevas solicitudes'):tr('Open requests','Abrir solicitudes');$('ns-close-day').textContent=closed[date]?tr('Reopen selected day','Reabrir día seleccionado'):tr('Close selected day','Cerrar día seleccionado');
+ $('ns-close-day').disabled=busy;$('ns-manual-open').disabled=busy||directoryReady!==true;hide('ns-admin-activation',directoryReady!==false);
+ if(adminTab==='members'){renderDirectory();return;}
+ renderAdminCalendar(date);if(!$('ns-manual-form').hidden){renderManualContacts();renderManualTimes();}
+ const day=allRequests().filter(a=>a.date===date),s=dayStats(date);
+ $('ns-owner-summary').textContent=dayLabel(date)+' · '+s.approved+' '+tr('confirmed','confirmadas')+' · '+s.pending+' '+tr('pending','pendientes')+' · '+s.free+' '+tr('available slots','bloques libres')+(closed[date]?' · '+tr('Closed','Cerrado'):'');
+ const list=$('ns-owner-list');list.replaceChildren();if(!day.length)list.append(el('p',tr('No appointments on this date.','No hay citas en esta fecha.')));else day.forEach(a=>list.append(appointmentCard(a,true)));
+ const pending=$('ns-pending-list');pending.replaceChildren();const listP=allRequests().filter(a=>a.status==='pending');
+ if(!listP.length)pending.append(el('p',tr('No pending requests.','No hay solicitudes pendientes.')));
+ else listP.forEach(a=>{const c=el('div',undefined,'ns-appt');c.append(el('strong',dayLabel(a.date)+' · '+timeLabel(a.start)+' · '+serviceLabel(a.service)),el('small',a.name));c.append(btn(tr('Review on calendar','Revisar en el calendario'),'ns-secondary',()=>highlightBooking(a.date,a.id)));pending.append(c);});
+}
+$('ns-tab-calendar').addEventListener('click',()=>switchOwnerTab('calendar'));$('ns-tab-members').addEventListener('click',()=>switchOwnerTab('members'));
+document.querySelectorAll('.ns-view-switch [data-view]').forEach(b=>b.addEventListener('click',()=>{adminView=b.dataset.view;renderOwner();}));
+$('ns-owner-prev').addEventListener('click',()=>ownerPeriodShift(-1));$('ns-owner-next').addEventListener('click',()=>ownerPeriodShift(1));$('ns-owner-today').addEventListener('click',()=>selectOwnerDate(laDate()));
+$('ns-member-search').addEventListener('input',renderDirectory);$('ns-member-filter').addEventListener('change',renderDirectory);
+$('ns-member-add').addEventListener('click',()=>openMemberForm());$('ns-member-form-close').addEventListener('click',()=>{hide('ns-member-form');memberEditId=null;});
+$('ns-member-form').addEventListener('submit',e=>{e.preventDefault();if(!owner||directoryReady!==true||busy)return;
+ const id=memberEditId||'contact_'+uuid(),m=memberEditId?memberById(memberEditId):null,name=field('ns-member-name').trim().replace(/\s+/g,' '),email=field('ns-member-email').trim(),phone=field('ns-member-phone').trim();if(name.length<2)return;
+ act(async()=>{const existing=(await B.get(path('members/'+id))).val();await B.set(path('members/'+id),buildMember(existing||m,{name,email,phone}));hide('ns-member-form');memberEditId=null;},'Member record saved.','Registro guardado.');
+});
+$('ns-manual-open').addEventListener('click',()=>openManual(currentOwnerDate()));$('ns-manual-close').addEventListener('click',closeManual);
+$('ns-manual-contact').addEventListener('change',()=>{const m=memberById(field('ns-manual-contact'));$('ns-manual-name').value=m?.name||'';$('ns-manual-email').value=m?.email||m?.loginEmail||'';});
+['ns-manual-date','ns-manual-service','ns-manual-duration'].forEach(id=>$(id).addEventListener('change',()=>renderManualTimes()));
+$('ns-manual-time').addEventListener('change',()=>{$('ns-manual-save').disabled=busy||!field('ns-manual-time');});
+$('ns-manual-form').addEventListener('submit',e=>{e.preventDefault();saveManual();});
+function render(){if(!visible||!user?.emailVerified)return;owner?renderOwner():renderMember();}
+function uuid(){if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;const s=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20);}
+let lastOpener=$('ns-open');
+function openPanel(fromHeader=false){
+ lastOpener=fromHeader?$('header-signin'):$('ns-open');visible=true;shell.hidden=false;$('ns-open').setAttribute('aria-expanded','true');
+ if(!started)setup();else if(ready)handleUser(auth.currentUser);
+ shell.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:fromHeader?'start':'nearest'});
+}
+$('ns-open').addEventListener('click',()=>openPanel(false));
+$('header-signin')?.addEventListener('click',e=>{e.preventDefault();openPanel(true);});
+$('ns-close').addEventListener('click',()=>{visible=false;shell.hidden=true;stopWatch();$('ns-open').setAttribute('aria-expanded','false');lastOpener?.focus({preventScroll:true});});
+$('ns-auth-form').addEventListener('submit',e=>{e.preventDefault();act(async()=>{await A.signInWithEmailAndPassword(auth,field('ns-email').trim(),field('ns-password'));$('ns-password').value='';});});
+$('ns-create').addEventListener('click',()=>{const form=$('ns-auth-form');if(!form.reportValidity())return;if(field('ns-password').length<8){msg('Use at least eight characters for your new password.','Usa al menos ocho caracteres en tu contraseña.','error');return;}act(async()=>{const c=await A.createUserWithEmailAndPassword(auth,field('ns-email').trim(),field('ns-password'));$('ns-password').value='';await A.sendEmailVerification(c.user);},'Verification email requested successfully. Check your inbox and Spam. If no message arrives, use Send / resend verification email.','Se solicitó correctamente el correo de verificación. Revisa tu bandeja y el correo no deseado. Si no llega, usa Enviar / reenviar correo de verificación.');});
+$('ns-reset').addEventListener('click',()=>{if(!$('ns-email').reportValidity())return;act(async()=>{try{await A.sendPasswordResetEmail(auth,field('ns-email').trim());}catch(e){if(e.code!=='auth/user-not-found')throw e;}},'If the email is registered, you will receive a reset link.','Si el correo está registrado, recibirás un enlace.');});
+$('ns-send-verify').addEventListener('click',()=>act(()=>A.sendEmailVerification(auth.currentUser),'Firebase accepted the verification email request. Look in your inbox and Spam for the link.','Firebase aceptó la solicitud. Busca el enlace en tu bandeja y en el correo no deseado.'));
+$('ns-refresh-verify').addEventListener('click',()=>act(async()=>{await A.reload(auth.currentUser);await auth.currentUser.getIdToken(true);handleUser(auth.currentUser);}));
+$('ns-logout').addEventListener('click',()=>act(()=>A.signOut(auth)));
+$('ns-service').addEventListener('change',()=>{selectedSlot=null;renderMember();});
+$('ns-prev').addEventListener('click',()=>{month=monthAdd(month,-1);dayGrid();});$('ns-next').addEventListener('click',()=>{month=monthAdd(month,1);dayGrid();});
+$('ns-request').addEventListener('submit',e=>{e.preventDefault();if(!user?.emailVerified||!selectedSlot||!available(selectedDate,field('ns-service')).some(s=>s.start===selectedSlot))return;const date=selectedDate,start=selectedSlot,code=field('ns-service'),name=field('ns-name').trim().replace(/\s+/g,' '),id=uuid();if(name.length<2){$('ns-name').focus();return;}
+ act(async()=>{const stamp=B.serverTimestamp(),u={};u['requests/'+id]={uid:user.uid,email:user.email,name,service:code,date,start,duration:15,status:'pending',createdAt:stamp,updatedAt:stamp};u['slots/'+date+'/'+start+'/hold']=id;u['memberRate/'+user.uid]={id,at:stamp};await B.update(path(),u);selectedSlot=null;},'Request received. Your time is held, pending Nisha’s approval.','Solicitud recibida. Tu hora queda reservada, pendiente de aprobación de Nisha.');
+});
+$('ns-publish').addEventListener('click',()=>{if(!owner)return;act(async()=>{
+ const old=(await B.get(path('slots'))).val()||{},today=laDate();let updates={};
+ for(let i=0;i<HORIZON;i++){
+  const date=addDays(today,i),allow=sameMonday(date)?'brow-facial':'all';
+  for(let minute=600;minute<1140;minute+=15){
+   const start=epoch(date,minute);if(start<=now()||old[date]?.[start])continue;
+   updates['slots/'+date+'/'+start]={start,minute,allow};
+  }
+  if(i%7===6||i===HORIZON-1){if(Object.keys(updates).length)await B.update(path(),updates);updates={};}
+ }
+ },'The next 60 days have been published. Open requests when you are ready.','Se publicaron los próximos 60 días. Abre las solicitudes cuando estés lista.');});
+$('ns-toggle').addEventListener('click',()=>{if(!owner)return;if(!open&&!Object.values(slots).some(day=>Object.values(day).some(s=>s.start>now()))){msg('Publish available dates before opening requests.','Publica fechas disponibles antes de abrir solicitudes.','error');return;}
+ const next=!open;act(()=>B.set(path('config/open'),next),next?'Appointment requests are open.':'New appointment requests are paused.',next?'Las solicitudes están abiertas.':'Las nuevas solicitudes están pausadas.');});
+$('ns-close-day').addEventListener('click',()=>{if(!owner)return;const date=field('ns-owner-date');if(!date)return;const reopen=!!closed[date];if(!reopen&&!window.confirm(tr('Close this date to new requests? Existing appointments stay on the calendar.','¿Cerrar esta fecha para nuevas solicitudes? Las citas existentes se mantienen.')))return;act(()=>B.set(path('closedDays/'+date),reopen?null:true),reopen?'Day reopened.':'Day closed to new requests.',reopen?'Día reabierto.':'Día cerrado a nuevas solicitudes.');});
+$('ns-owner-date').addEventListener('change',renderOwner);
+async function editAppointment(id,action,duration){
+ if(!owner||busy)return;
+ act(async()=>{
+ const snap=await B.get(path('requests/'+id)),a=snap.val();if(!a||!isActive(a))throw Error('No active request');
+ const day=(await B.get(path('slots/'+a.date))).val()||{};
+ let status=action==='duration'?a.status:action,newDuration=action==='duration'?duration:a.duration,updates={};
+ if(action==='duration'&&(!Number.isInteger(duration)||duration<5||duration>240||duration%5!==0))throw Error('Invalid duration');
+ if(status==='pending'||status==='approved'){
+  for(let t=a.start;t<a.start+newDuration*60000;t+=D){
+   const s=day[t];if(!s||s.hold&&s.hold!==id)throw Error('Conflict');
+   if(s.hold!==id)updates['slots/'+a.date+'/'+t+'/hold']=id;
+  }
+ }
+ for(const [key,s] of Object.entries(day))if(s.hold===id&&(!['pending','approved'].includes(status)||s.start>=a.start+newDuration*60000))updates['slots/'+a.date+'/'+key+'/hold']=null;
+ updates['requests/'+id+'/duration']=newDuration;updates['requests/'+id+'/status']=status;updates['requests/'+id+'/updatedAt']=B.serverTimestamp();
+ await B.update(path(),updates);
+ },'Calendar updated. Availability changed immediately.','Calendario actualizado. La disponibilidad cambió de inmediato.');
+}
+renderServices();renderManualServices();
+new MutationObserver(()=>{renderServices();renderManualServices();if(auth)auth.languageCode=lang();render();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
