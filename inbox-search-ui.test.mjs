@@ -1,0 +1,17 @@
+import fs from 'node:fs';import {JSDOM} from 'jsdom';import assert from 'node:assert/strict';
+const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://example.test/',runScripts:'outside-only'});
+const w=dom.window,d=w.document,$=id=>d.getElementById(id);
+w.$=$;w.owner=true;w.field=id=>$(id).value;w.tr=(en,es)=>en;w.renderInbox=()=>{};w.inboxRead={read:true};
+const member={name:'María Garcia',email:'maria@example.test',loginEmail:'maria@example.test'};
+w.memberById=id=>id==='maria'?member:undefined;w.allRequests=()=>[];
+w.laDate=ms=>new Intl.DateTimeFormat('sv-SE',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'America/Los_Angeles'}).format(new Date(ms));
+w.couponExpiry=r=>r.awardedAt+30*86400000;w.couponCode=r=>'NT-'+r.month.replace('-','')+'-'+r.rewardId.replace(/-/g,'').slice(0,10).toUpperCase();w.couponState=()=> 'active';w.couponStateLabel=()=> 'Available';w.statusLabel=x=>x;w.service=id=>id==='s47'?{en:'Eyelash lifting',es:'Lifting de pestañas'}:{en:'Eyebrow threading',es:'Cejas con hilo'};w.notificationText=e=>[e.type,''];
+const s=fs.readFileSync('scheduler-inbox.js','utf8');const start=s.indexOf('const inboxNorm='),end=s.indexOf('function renderInbox(){',start);assert(start>0&&end>start);w.eval(s.slice(start,end)+'window.matches=inboxEventMatches;window.reset=resetInboxFilters;');
+const ts=Date.parse('2026-12-29T20:00:00Z'),a={a:{uid:'maria',name:'María Garcia',email:'maria@example.test',date:'2027-01-05',service:'s47',notes:'Natural look',status:'pending'},type:'requested',ts,key:'read'},c={coupon:{uid:'maria',month:'2026-12',email:'maria@example.test',rewardId:'01234567-89ab-4cde-8fab-0123456789ab',awardedAt:ts},type:'coupon',ts,key:'unread'};
+for(const query of ['maria','Maria Garcia','eyelash lifting','01/05/2027','Jan 5 2027','January 5, 2027','2027-01-05','natural look'])assert(w.matches(a,query,'','all'),query);
+for(const query of ['maria','eyebrow threading','NT-202612-0123456789','NT2026120123456789','12/29/2026'])assert(w.matches(c,query,'','all'),query);
+assert(w.matches(a,'maria lifting','2027-01-05','appointments'));assert(!w.matches(a,'maria','2027-01-06','appointments'));assert(!w.matches(a,'','','coupon'));assert(w.matches(c,'','','coupon'));assert(!w.matches(a,'','','unread'));assert(w.matches(c,'','','unread'));assert(!w.matches(c,'unknown','','all'));
+$('ns-inbox-search').value='maria';$('ns-inbox-date').value='2027-01-05';$('ns-inbox-type').value='coupon';w.reset();assert(!$('ns-inbox-search').value&&!$('ns-inbox-date').value&&$('ns-inbox-type').value==='all');
+const expected=['threading','permanent','lashes','facials','waxing','hair'];assert.deepEqual([...d.querySelectorAll('.service-panel')].map(x=>x.id),expected);assert.deepEqual([...d.querySelectorAll('.category-link')].map(x=>x.hash.slice(1)),expected);
+assert(d.querySelector('.nt-coupon-price-pair').textContent.includes('$10'));assert(d.querySelector('.nt-coupon-price-pair').textContent.includes('$12'));
+console.log('PASS: name, service, dates, coupon code, unread/type filters, clear controls, section ordering and both prices.');dom.window.close();
