@@ -1,0 +1,15 @@
+import {JSDOM} from 'jsdom';
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const dom=new JSDOM(fs.readFileSync('index.html','utf8'),{url:'https://example.test/',runScripts:'outside-only'});
+const w=dom.window,d=w.document,$=id=>d.getElementById(id);
+const scheduler=fs.readFileSync('scheduler-inbox.js','utf8');
+w.$=$;w.tr=(en,es)=>en;w.el=(tag,text,cls)=>{const e=d.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+const start=scheduler.indexOf('function updateNotesCount()'),end=scheduler.indexOf('function appointmentCard',start);assert(start>=0&&end>start);
+w.eval(scheduler.slice(start,end)+'window.testAppend=appendNotes;');
+const notes=$('ns-notes');assert.equal(notes.maxLength,500);assert.equal(notes.required,false);
+notes.value='Please keep the natural arch.';notes.dispatchEvent(new w.Event('input'));assert.equal($('ns-notes-count').textContent,notes.value.length+' / 500');
+const card=d.createElement('div');w.testAppend(card,{notes:'First line\nSecond line <script>alert(1)</script>'});assert(card.textContent.includes('Second line <script>'));assert(!card.querySelector('script'));
+w.testAppend(card,{});assert.equal(card.querySelectorAll('.ns-appointment-notes').length,1);
+console.log('PASS: optional notes field, character count, safe rendering and absence handling.');
+dom.window.close();
