@@ -48,7 +48,10 @@
       "requests": {
         ".indexOn": [
           "uid",
-          "createdAt"
+          "createdAt",
+          "cancelledAt",
+          "approvedAt",
+          "declinedAt"
         ],
         ".read": "(auth != null && auth.token.email_verified === true && auth.token.email != null && auth.token.email === 'nishathreading143@gmail.com') || (auth != null && auth.token.email_verified === true && auth.token.email != null && query.orderByChild === 'uid' && query.equalTo === auth.uid)",
         "$id": {
