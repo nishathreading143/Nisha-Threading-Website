@@ -702,14 +702,20 @@ async function claimCoupon(proof){
 window.NishaRewards={claim:claimCoupon,openAccount:()=>openPanel(true)};
 
 let lastOpener=$('ns-open');
-function openPanel(fromHeader=false){
- lastOpener=fromHeader?$('header-signin'):$('ns-open');visible=true;shell.hidden=false;$('ns-open').setAttribute('aria-expanded','true');
- if(!started)setup();else if(ready)handleUser(auth.currentUser);
+const bookingLaunchers=[...document.querySelectorAll('[data-booking-open]')];
+function bookingExpanded(expanded){$('ns-open').setAttribute('aria-expanded',String(expanded));for(const launcher of bookingLaunchers)launcher.setAttribute('aria-expanded',String(expanded));}
+function openPanel(fromHeader=false,opener=null){
+ lastOpener=opener||(fromHeader?$('header-signin'):$('ns-open'));
+ const alreadyVisible=visible;visible=true;shell.hidden=false;bookingExpanded(true);
+ if(!started)setup();else if(ready&&!alreadyVisible)handleUser(auth.currentUser);
+ // Reopening a visible panel keeps existing form input and account navigation.
+ if(alreadyVisible)render();
  shell.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:fromHeader?'start':'nearest'});
 }
 $('ns-open').addEventListener('click',()=>openPanel(false));
 $('header-signin')?.addEventListener('click',e=>{e.preventDefault();openPanel(true);});
-$('ns-close').addEventListener('click',()=>{visible=false;shell.hidden=true;stopWatch();$('ns-open').setAttribute('aria-expanded','false');lastOpener?.focus({preventScroll:true});});
+for(const launcher of bookingLaunchers)launcher.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;e.preventDefault();openPanel(true,launcher);});
+$('ns-close').addEventListener('click',()=>{visible=false;shell.hidden=true;stopWatch();bookingExpanded(false);lastOpener?.focus({preventScroll:true});});
 const verifyPopup=$('ns-verify-popup'),verifyDone=$('ns-verify-popup-done');
 let verificationSending=false;
 function verificationNotice(state){
