@@ -1,7 +1,7 @@
-// Nisha's Threading | private Google Apps Script, V2.
+// Nisha's Threading | private Google Apps Script, V3.
 // Paste into the existing private Code.gs. Keep appsscript.json unchanged.
-// Run enableAllAppointmentAlerts once AFTER adding the three database indexes.
-// Retains existing request/cancellation cursors and the existing five-minute trigger.
+// Run enableAllAppointmentAlerts once after saving this update. No new database rules required.
+// Keeps existing four event cursors and five-minute trigger; starts customer receipt cursor at activation.
 const OWNER = 'nishathreading143@gmail.com';
 const DB = 'https://nisha-threading-website-default-rtdb.firebaseio.com';
 const SITE = 'https://nishathreading.com/';
@@ -10,11 +10,13 @@ const REQUESTS = 'nt_requests_cursor';
 const CANCELLATIONS = 'nt_cancellations_cursor';
 const APPROVALS = 'nt_approvals_cursor';
 const DECLINES = 'nt_declines_cursor';
+const RECEIPTS = 'nt_receipts_cursor';
 const EVENTS = [
   ['createdAt', REQUESTS, 'request'],
   ['cancelledAt', CANCELLATIONS, 'cancel'],
   ['approvedAt', APPROVALS, 'approved'],
-  ['declinedAt', DECLINES, 'rejected']
+  ['declinedAt', DECLINES, 'rejected'],
+  ['createdAt', RECEIPTS, 'receipt']
 ];
 const SERVICES = [
   "Eyebrows threading", "Upper lip", "Lower lip", "Forehead",
@@ -49,10 +51,10 @@ function enableAllAppointmentAlerts() {
     const now = Date.now();
     // Verify ALL four indexes first. Avoid enabling only part of the upgrade
     // if the live rules have not been published yet.
-    EVENTS.forEach(([field]) => readRange_(field, now, now));
+    [...new Set(EVENTS.map(([field]) => field))].forEach(field => readRange_(field, now, now));
     EVENTS.forEach(([, property]) => startCursor_(property, now));
     ensureTrigger_();
-    Logger.log('Appointment requests, customer cancellations, approvals and declines are active.');
+    Logger.log('Appointment requests, customer receipts, cancellations, approvals and declines are active.');
   });
 }
 
@@ -92,7 +94,7 @@ function checkAppointmentAlerts() {
     const failures = [];
     for (const [field, property, type] of EVENTS) {
       try { processEvents_(field, property, type); }
-      catch (err) { failures.push(field); }
+      catch (err) { failures.push(type); }
     }
     if (failures.length) {
       throw new Error('Appointment alert checks failed for: ' + failures.join(', ') +
@@ -145,6 +147,7 @@ function eligible_(a, type) {
   // Only self-booked, verified member records; never send to manually entered
   // walk-in/phone contact addresses or to incomplete or stale approval records.
   if (a.source === 'manual' || !validEmail_(a.email) || a.email.toLowerCase() === OWNER) return false;
+  if (type === 'receipt') return a.status === 'pending' && a.start > Date.now();
   if (type === 'approved') return a.status === 'approved' && a.start > Date.now() &&
     a.location && a.location.address && a.location.directions && a.location.phone;
   return type === 'rejected' && a.status === 'rejected';
@@ -227,6 +230,22 @@ function sendOwnerAlert_(id, a, type) {
     htmlBody: emailHtml_(title,lines,actions)});
 }
 function sendClientAlert_(a, type) {
+  if (type === 'receipt') {
+    const title = 'We received your appointment request';
+    const lines = [
+      'Hello ' + String(a.name || 'there').slice(0, 80) + ',',
+      "Thank you for requesting an appointment at Nisha's Threading!",
+      'Service: ' + service_(a),
+      'Requested appointment: ' + when_(a),
+      'Status: Pending approval. Your appointment is not confirmed yet.',
+      'Nisha will review your request. You will receive a separate email when it is accepted or declined.',
+      'Check your website account for the latest appointment status.'
+    ];
+    MailApp.sendEmail({to:a.email, subject:"Nisha's Threading - Appointment request received",
+      name:"Nisha's Threading", replyTo:OWNER, body:[title,...lines,'',SITE+'#contact'].join('\n'),
+      htmlBody: emailHtml_(title,lines,button_(SITE+'#contact','View your request','#3a2932'))});
+    return;
+  }
   const approved = type === 'approved';
   const title = approved ? 'Your appointment is confirmed!' : 'Your appointment request was declined';
   const lines = [
