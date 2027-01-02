@@ -136,8 +136,11 @@ def build():
         photo=re.search(r'<img src="data:image/(webp|jpeg|png);base64,([^"]+)" alt="([^"]+)"',panel)
         if not photo:raise ValueError('Missing public service photo: '+cat)
         typ,b64,alt=photo.groups();extension={'jpeg':'jpg','webp':'webp','png':'png'}[typ]
-        filename=cat+'.'+extension;imgpath='services/assets/'+filename
-        (asset_dir/filename).write_bytes(base64.b64decode(b64,validate=True))
+        image_bytes=base64.b64decode(b64,validate=True)
+        # A content-specific filename prevents cached threading images on saved web apps.
+        filename=(cat+'-'+hashlib.sha256(image_bytes).hexdigest()[:12] if cat=='threading' else cat)+'.'+extension
+        imgpath='services/assets/'+filename
+        (asset_dir/filename).write_bytes(image_bytes)
         out_html=out_html.replace('data:image/'+typ+';base64,'+b64,imgpath,1)
         listing=re.search(r'<ul class="price-list">.*?</ul>',panel,re.S)
         if not listing:raise ValueError('Missing price list: '+cat)
