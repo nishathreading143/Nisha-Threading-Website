@@ -231,3 +231,10 @@
 .ns-booking-dialog-actions button{min-height:46px}
 .ns-booking-dialog-actions [hidden]{display:none!important}
 @media(max-width:600px){.ns-recent{padding:12px}.ns-history-filters{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}.ns-history-filters button{justify-self:start}.ns-booking-dialog-actions>button{flex:1;min-width:125px}}
+
+/* Private daily request allowance; a cancellation never restores a request. */
+.ns-card .ns-daily-usage{font-size:12px;line-height:1.5;color:#624936;background:#f8f1e8;border:1px solid #e5d7bf;border-radius:6px;padding:10px 12px;margin:12px 0 0;overflow-wrap:anywhere}
+.ns-card .ns-daily-usage.is-limit{color:#873d4c;background:#fff1f3;border-color:#e8c3cd;font-weight:600}
+.ns-card .ns-cancellation-policy{margin-top:9px;color:#685c62;font-size:12px;line-height:1.55}
+.ns-booking-dialog .ns-booking-dialog-policy{padding:11px 12px;background:#f9f1e8;border-radius:6px;border:1px solid #e5d7bf;color:#624936;font-size:13px}
+.ns-booking-dialog .ns-booking-dialog-policy[hidden]{display:none}
