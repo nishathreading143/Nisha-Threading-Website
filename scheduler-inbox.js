@@ -50,6 +50,9 @@ function sameReviewAppointment(expected,live){
 let emailReview=null,emailReviewResult=null,requestsReady=null;
 let bookingDraft=null,bookingPhase='review',bookingSending=false,suppressNamePrefill=false;
 let historyMonth='',historyService='';
+// The new counter is private, per account and server-enforced after rules activation.
+let memberRate=null,rateReady=null,limitMode=null;
+const DAILY_MAX=2;
 const emailReviewPanel=el('section',undefined,'ns-appt ns-email-review');emailReviewPanel.id='ns-email-review';emailReviewPanel.hidden=true;emailReviewPanel.setAttribute('aria-label','Appointment email review');$('ns-status').after(emailReviewPanel);
 function dismissEmailReview(){
  emailReview=null;emailReviewResult=null;
@@ -115,7 +118,7 @@ function watch(p,cb,onError){unsubs.push(B.onValue(p,s=>{cb(s.val()||{});},()=>{
 function handleUser(u){
  const label=$('header-signin-label');if(label){label.dataset.en=u?'My account':'Sign in';label.dataset.es=u?'Mi cuenta':'Entrar';label.textContent=label.dataset[lang()];}
  if(user?.uid!==u?.uid||user?.email!==u?.email||user?.emailVerified!==u?.emailVerified){$('ns-notes').value='';updateNotesCount();resetInboxFilters();resetHistoryFilters();suppressNamePrefill=false;resetBookingDialog();}
- stopWatch();user=u;owner=!!(u&&u.emailVerified&&u.email===OWNER);requests={};requestsReady=null;slots={};closed={};selectedSlot=null;busy=false;members={};memberProfile=null;directoryReady=null;memberEditId=null;manualEditId=null;shell.classList.toggle('is-owner',owner);hide('ns-member-form');hide('ns-manual-form');inboxRead={};inboxReady=null;couponAwards={};couponReady=null;venue=null;venueReady=null;venueLoaded=false;accountView='appointments';hide('ns-account-nav');hide('ns-inbox');hide('ns-account-search');hide('ns-account-history');hide('ns-history');hide('ns-inbox-filters');['ns-inbox-list','ns-my-list','ns-history-list','ns-owner-list','ns-pending-list','ns-directory-list','ns-admin-grid','ns-manual-contact','ns-manual-time'].forEach(id=>$(id).replaceChildren());['ns-venue-address','ns-venue-directions','ns-venue-phone','ns-manual-name','ns-manual-email','ns-member-name','ns-member-email','ns-member-phone','ns-name'].forEach(id=>$(id).value='');['ns-member-login','ns-manual-note','ns-user','ns-owner-summary','ns-directory-count','ns-inbox-summary'].forEach(id=>$(id).textContent='');
+ stopWatch();user=u;owner=!!(u&&u.emailVerified&&u.email===OWNER);requests={};requestsReady=null;memberRate=null;rateReady=null;limitMode=null;slots={};closed={};selectedSlot=null;busy=false;members={};memberProfile=null;directoryReady=null;memberEditId=null;manualEditId=null;shell.classList.toggle('is-owner',owner);hide('ns-member-form');hide('ns-manual-form');inboxRead={};inboxReady=null;couponAwards={};couponReady=null;venue=null;venueReady=null;venueLoaded=false;accountView='appointments';hide('ns-account-nav');hide('ns-inbox');hide('ns-account-search');hide('ns-account-history');hide('ns-history');hide('ns-inbox-filters');['ns-inbox-list','ns-my-list','ns-history-list','ns-owner-list','ns-pending-list','ns-directory-list','ns-admin-grid','ns-manual-contact','ns-manual-time'].forEach(id=>$(id).replaceChildren());['ns-venue-address','ns-venue-directions','ns-venue-phone','ns-manual-name','ns-manual-email','ns-member-name','ns-member-email','ns-member-phone','ns-name'].forEach(id=>$(id).value='');['ns-member-login','ns-manual-note','ns-user','ns-owner-summary','ns-directory-count','ns-inbox-summary'].forEach(id=>$(id).textContent='');
  hide('ns-auth-panel',!!u||!ready);hide('ns-account',!u);hide('ns-verify',!u||u.emailVerified);hide('ns-member',true);hide('ns-owner',true);
  if(!u){renderEmailReview();msg(open?'Sign in or create an account to request an appointment.':'Online requests are not open yet. Owner sign-in is available.',open?'Inicia sesión o crea una cuenta para solicitar una cita.':'Las solicitudes todavía no están abiertas. La propietaria puede iniciar sesión.');return;}
  $('ns-user').textContent=u.email||tr('Signed in','Sesión iniciada');
@@ -130,6 +133,7 @@ function handleUser(u){
  watch(path('closedDays'),val=>{closed=val;render();});
  const q=owner?path('requests'):B.query(path('requests'),B.orderByChild('uid'),B.equalTo(u.uid));
  watch(q,val=>{requests=val;requestsReady=true;render();},()=>{requestsReady=false;render();});
+ if(!owner)watchBookingLimit(u);
  watchDirectory(u);watchInbox(u);
  render();
 }
@@ -221,11 +225,63 @@ function renderMember(){
  const wrap=$('ns-slots');wrap.replaceChildren();
  if(!choices.length)wrap.append(el('span',!activeMember()?tr('Your booking access is deactivated. Contact the salon for assistance.','Tu acceso a reservas está desactivado. Contacta al salón.'):!open?tr('Online appointment requests are currently closed.','Las solicitudes están cerradas.'):sameMonday(selectedDate)&&!service(field('ns-service'))?.restricted?tr('Mondays are reserved for permanent brows and facials.','Los lunes se reservan para cejas permanentes y faciales.'):tr('No available times. Choose another date.','No hay horas disponibles. Elige otra fecha.'),'ns-empty'));
  for(const s of choices){const b=btn(timeLabel(s.start),'ns-time'+(s.start===selectedSlot?' is-selected':''),()=>{selectedSlot=s.start;renderMember();});b.setAttribute('aria-pressed',String(s.start===selectedSlot));wrap.append(b);}
- $('ns-submit').disabled=busy||!selectedSlot||!open;
+ const quota=renderDailyUsage();
+ $('ns-submit').disabled=busy||!selectedSlot||!open||quota.blocked||requestsReady!==true||rateReady!==true;
  renderRecentAppointment();
 }
 // Member history is a local view of the same owner-scoped-by-UID query.
 function memberRequests(){return allRequests().filter(a=>a.uid===user?.uid);}
+function bookingDayKey(t=now()){return Date.parse(laDate(t)+'T00:00:00Z');}
+function sameBookingDay(t,day=bookingDayKey()){return Number.isFinite(t)&&bookingDayKey(t)===day;}
+// Run after loading the customer's own request records. Cancelled, rejected and
+// approved online requests all count, because createdAt never changes.
+// Salon-created manual appointments do not consume the member's own quota.
+function dailyUsage(rate=memberRate,mode=limitMode,rows=memberRequests(),day=bookingDayKey()){
+ const past=rows.filter(a=>a.source!=='manual'&&sameBookingDay(a.createdAt,day)).length;
+ const counter=rate?.dayKey===day&&Number.isInteger(rate.count)?rate.count:0;
+ const used=Math.max(past,counter);
+ // Old rules saved just the latest request timestamp, not a daily count.
+ // On activation day, refusing any uncounted same-day legacy request is the
+ // only safe migration without enumerating other members' private data.
+ const legacy=mode===true&&rate&&rate.dayKey==null&&sameBookingDay(rate.at,day);
+ return {used,legacy:!!legacy,blocked:used>=DAILY_MAX||!!legacy,day};
+}
+const FEE_NOTICE=['If you cancel two or more appointments in the same day, a $5 cancellation fee may apply at Nisha’s discretion.','Si cancelas dos o más citas en un mismo día, se podría aplicar un cargo de $5 por cancelación, a discreción de Nisha.'];
+function limitMessage(quota){
+ if(quota.used>=DAILY_MAX)return ['Daily limit reached. You have used both appointment requests for today, including cancelled requests. You can request again after midnight Pacific time.','Alcanzaste el límite diario de dos solicitudes, incluidas las canceladas. Puedes solicitar otra cita después de la medianoche, hora del Pacífico.'];
+ if(quota.legacy)return ['You requested an appointment earlier today before our booking-limit update. To prevent duplicate bookings, please request again after midnight Pacific time.','Solicitaste una cita hoy antes de actualizar el límite. Para evitar solicitudes duplicadas, vuelve después de la medianoche, hora del Pacífico.'];
+ return ['Unable to check your daily appointment limit. Please try again.','No se pudo comprobar tu límite diario de citas. Inténtalo de nuevo.'];
+}
+function renderDailyUsage(){
+ const quota=dailyUsage(),box=$('ns-daily-usage');
+ box.className='ns-daily-usage'+(quota.blocked?' is-limit':'');
+ const text=quota.blocked?tr(...limitMessage(quota)):requestsReady===false||rateReady===false?tr('Unable to verify today’s booking allowance. Please sign in again.','No se pudo comprobar tu límite de solicitudes de hoy. Inicia sesión de nuevo.'):requestsReady!==true||rateReady!==true?tr('Checking today’s booking allowance…','Comprobando el límite de solicitudes de hoy…'):tr('Today: '+Math.min(quota.used,DAILY_MAX)+' of 2 requests used. Cancelled requests still count. Resets at midnight Pacific time.','Hoy: '+Math.min(quota.used,DAILY_MAX)+' de 2 solicitudes usadas. Las canceladas también cuentan. Se restablece a medianoche, hora del Pacífico.');
+ if(box.textContent!==text)box.textContent=text;
+ return quota;
+}
+function permissionDenied(e){return /permission[_ -]?denied/i.test(String(e?.code||'')+' '+String(e?.message||''));}
+async function detectBookingLimit(){
+ try{await B.get(path('bookingLimitV1'));return true;}
+ catch(e){if(permissionDenied(e))return false;throw e;}
+}
+function watchBookingLimit(u){
+ unsubs.push(B.onValue(path('memberRate/'+u.uid),snap=>{if(user?.uid!==u.uid)return;memberRate=snap.val();rateReady=true;render();},()=>{if(user?.uid!==u.uid)return;rateReady=false;render();}));
+ detectBookingLimit().then(active=>{if(user?.uid===u.uid&&visible){limitMode=active;render();}}).catch(()=>{/* Recheck before submitting; never approve an unchecked request. */});
+}
+async function refreshDailyQuota(a){
+ // Check the read-only activation marker and the live private records before
+ // every submission. If the owner has not published new rules yet, retain the
+ // old atomic payload; the UI limit still applies and is not a security boundary.
+ const [mode,rateSnap,reqSnap]=await Promise.all([
+  detectBookingLimit(),B.get(path('memberRate/'+a.uid)),B.get(B.query(path('requests'),B.orderByChild('uid'),B.equalTo(a.uid)))
+ ]);
+ if(!sameBookingAccount(a))throw Error('Account changed');
+ const rate=rateSnap.val(),rows=Object.values(reqSnap.val()||{}).filter(row=>row.uid===a.uid);
+ limitMode=mode;memberRate=rate;rateReady=true;
+ return {mode,rate,quota:dailyUsage(rate,mode,rows)};
+}
+function cancellationCountToday(){return memberRequests().filter(a=>a.cancelledBy==='member'&&a.status==='cancelled'&&sameBookingDay(a.cancelledAt)).length;}
+
 function mostRecentRequest(){return memberRequests().sort((a,b)=>(b.createdAt||b.start)-(a.createdAt||a.start)||b.start-a.start||a.id.localeCompare(b.id))[0];}
 function memberLoadMessage(){
  return requestsReady===null?tr('Loading your appointments…','Cargando tus citas…'):requestsReady===false?tr('Unable to load appointments. Please sign in again.','No se pudieron cargar tus citas. Inicia sesión de nuevo.'):null;
@@ -646,14 +702,16 @@ async function saveVenue(){
 }
 function ownCancellation(a){
  if(owner||!user?.emailVerified||inboxReady!==true||busy||!isActive(a)||a.start<=now())return;
- if(!window.confirm(tr('Cancel this appointment? Nisha will be notified and the reserved time will be released.','¿Cancelar esta cita? Se notificará a Nisha y se liberará la hora.')))return;
+ const repeat=cancellationCountToday()>=1;
+ const warning=repeat?tr('This is your second or later cancellation today. A $5 cancellation fee may apply at Nisha’s discretion.','Esta es tu segunda cancelación de hoy o una posterior. Se podría aplicar un cargo de $5 por cancelación, a discreción de Nisha.'):tr(...FEE_NOTICE);
+ if(!window.confirm(tr('Cancel this appointment? Nisha will be notified and the reserved time will be released.','¿Cancelar esta cita? Se notificará a Nisha y se liberará la hora.')+'\n\n'+warning))return;
  act(async()=>{
   const id=a.id,old=(await B.get(path('requests/'+id))).val();if(!old||old.uid!==user.uid||!isActive(old)||old.start<=now())throw Error('Appointment is not cancellable');
   const day=(await B.get(path('slots/'+old.date))).val()||{},patch={},stamp=B.serverTimestamp();
   for(let t=old.start;t<old.start+old.duration*60000;t+=D){if(day[t]?.hold!==id)throw Error('Slot has changed');patch['slots/'+old.date+'/'+t+'/hold']=null;}
   patch['requests/'+id+'/status']='cancelled';patch['requests/'+id+'/cancelledBy']='member';patch['requests/'+id+'/cancelledAt']=stamp;patch['requests/'+id+'/updatedAt']=stamp;patch['requests/'+id+'/location']=null;
   await B.update(path(),patch);
- },'Appointment cancelled. Nisha has been notified in her inbox.','Cita cancelada. Nisha recibió una notificación en su bandeja.');
+ },'Appointment cancelled. Nisha has been notified in her inbox.'+(repeat?' '+FEE_NOTICE[0]:''),'Cita cancelada. Nisha recibió una notificación en su bandeja.'+(repeat?' '+FEE_NOTICE[1]:''));
 }
 $('ns-account-bookings').addEventListener('click',()=>switchAccount('appointments'));
 $('ns-account-history').addEventListener('click',()=>switchAccount('history'));
@@ -764,8 +822,8 @@ function showBookingDialog(){
  if(!done&&a.notes)rows.push([tr('Notes','Notas'),a.notes]);
  if(done)rows.push([tr('Status','Estado'),tr('Pending approval','Pendiente de aprobación')]);
  for(const [key,value] of rows){const row=el('div',undefined,'ns-booking-summary-row');row.append(el('dt',key),el('dd',value));summary.append(row);}
- hide('ns-booking-edit',done);hide('ns-booking-confirm',done);hide('ns-booking-done',!done);
- $('ns-booking-edit').disabled=bookingSending;$('ns-booking-confirm').disabled=bookingSending;
+ hide('ns-booking-edit',done);hide('ns-booking-confirm',done);hide('ns-booking-done',!done);hide('ns-booking-dialog-policy',done);
+ $('ns-booking-edit').disabled=bookingSending;$('ns-booking-confirm').disabled=bookingSending||(!done&&dailyUsage().blocked);
  $('ns-booking-confirm').textContent=bookingSending?tr('Submitting…','Enviando…'):tr('Submit request','Enviar solicitud');
  if(!bookingDialog.open){bookingDialog.showModal();$('ns-booking-dialog-title').focus({preventScroll:true});}
 }
@@ -781,7 +839,9 @@ $('ns-booking-done').addEventListener('click',()=>{resetBookingDialog();$('ns-vi
 bookingDialog.addEventListener('cancel',e=>{e.preventDefault();if(bookingSending)return;if(bookingPhase==='done'){resetBookingDialog();$('ns-view-history').focus({preventScroll:true});}else editBookingDraft();});
 $('ns-request').addEventListener('submit',e=>{
  e.preventDefault();
- if(busy||bookingSending||owner||!user?.emailVerified||!selectedSlot||!available(selectedDate,field('ns-service')).some(s=>s.start===selectedSlot))return;
+ if(busy||bookingSending||owner||!user?.emailVerified)return;
+ const quota=dailyUsage();if(quota.blocked){msg(...limitMessage(quota),'error');return;}
+ if(requestsReady!==true||rateReady!==true||!selectedSlot||!available(selectedDate,field('ns-service')).some(s=>s.start===selectedSlot))return;
  const name=field('ns-name').trim().replace(/\s+/g,' '),notes=field('ns-notes').trim();
  if(name.length<2){$('ns-name').focus();msg('Please enter your name.','Escribe tu nombre.','error');return;}
  if(notes.length>500){$('ns-notes').focus();return;}
@@ -790,13 +850,21 @@ $('ns-request').addEventListener('submit',e=>{
 });
 $('ns-booking-confirm').addEventListener('click',async()=>{
  const a=bookingDraft;if(bookingPhase!=='review'||bookingSending||busy||!sameBookingAccount(a))return;
+ const quota=dailyUsage();if(quota.blocked){bookingStatus(...limitMessage(quota));return;}
  if(!available(a.date,a.code).some(s=>s.start===a.start)){
   bookingStatus('This time is no longer available. Choose Edit details to select another time.','Esta hora ya no está disponible. Elige Editar datos para seleccionar otra hora.');return;
  }
  bookingSending=true;withBusy(true);clearMsg();bookingStatus('Saving your appointment request…','Guardando tu solicitud…');showBookingDialog();
  try{
+  const fresh=await refreshDailyQuota(a);
+  if(bookingDraft!==a||!sameBookingAccount(a))return;
+  if(fresh.quota.blocked){bookingStatus(...limitMessage(fresh.quota));return;}
+  if(!available(a.date,a.code).some(s=>s.start===a.start)){bookingStatus('This time is no longer available. Choose Edit details to select another time.','Esta hora ya no está disponible. Elige Editar datos para seleccionar otra hora.');return;}
   const stamp=B.serverTimestamp(),u={};u['requests/'+a.id]={uid:a.uid,email:a.email,name:a.name,service:a.code,date:a.date,start:a.start,duration:15,status:'pending',createdAt:stamp,updatedAt:stamp,...(a.notes?{notes:a.notes}:{})};
-  u['slots/'+a.date+'/'+a.start+'/hold']=a.id;u['memberRate/'+a.uid]={id:a.id,at:stamp};
+  u['slots/'+a.date+'/'+a.start+'/hold']=a.id;
+  const ratePatch={id:a.id,at:stamp};
+  if(fresh.mode){ratePatch.dayKey=fresh.quota.day;ratePatch.count=fresh.rate?.dayKey===fresh.quota.day?fresh.rate.count+1:1;}
+  u['memberRate/'+a.uid]=ratePatch;
   await B.update(path(),u);
   if(!sameBookingAccount(a)||bookingDraft!==a)return;
   suppressNamePrefill=true;selectedSlot=null;$('ns-name').value='';$('ns-notes').value='';updateNotesCount();
@@ -804,7 +872,15 @@ $('ns-booking-confirm').addEventListener('click',async()=>{
   msg('Request received. Your time is held, pending Nisha’s approval.','Solicitud recibida. Tu hora queda reservada, pendiente de aprobación de Nisha.','success');
  }catch(error){
   if(sameBookingAccount(a)&&bookingDraft===a){
-   bookingSending=false;bookingStatus('Your request could not be saved. Your details have been kept. Please try again or choose another time.','No se pudo guardar tu solicitud. Conservamos tus datos. Inténtalo de nuevo o elige otra hora.');showBookingDialog();
+   // Another tab/device may have used the last daily allowance. Confirm
+   // the current count after a rejected atomic write and explain the limit.
+   let latest=dailyUsage();
+   try{const fresh=await refreshDailyQuota(a);latest=fresh.quota;}catch(e){}
+   if(!sameBookingAccount(a)||bookingDraft!==a)return;
+   bookingSending=false;
+   if(latest.blocked)bookingStatus(...limitMessage(latest));
+   else bookingStatus('Your request could not be saved. Your details have been kept. Please try again or choose another time.','No se pudo guardar tu solicitud. Conservamos tus datos. Inténtalo de nuevo o elige otra hora.');
+   showBookingDialog();
   }
  }finally{
   if(bookingDraft===a){bookingSending=false;withBusy(false);if(bookingDialog.open)showBookingDialog();}
@@ -848,6 +924,9 @@ async function editAppointment(id,action,duration,expected=null){
  },'Calendar updated. Availability changed immediately.','Calendario actualizado. La disponibilidad cambió de inmediato.');
 }
 renderServices();renderManualServices();
+// A page left open overnight should reflect the new Pacific calendar day.
+let quotaDay=bookingDayKey();
+setInterval(()=>{const today=bookingDayKey();if(today!==quotaDay){quotaDay=today;if(visible&&user?.emailVerified&&!owner){render();if(bookingDialog.open)showBookingDialog();}}},30000);
 window.addEventListener('hashchange',syncEmailReview);syncEmailReview();
 new MutationObserver(()=>{renderServices();renderManualServices();if(auth)auth.languageCode=lang();render();if(bookingDialog.open)showBookingDialog();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
