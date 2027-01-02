@@ -60,7 +60,7 @@
 @media(max-width:420px){.brand{gap:6px}.brand-mark{width:32px;height:32px}.brand-mark i{font-size:23px}.brand-mark b{width:20px;left:6px;bottom:7px}.brand-name{font-size:18px}.brand-sub{font-size:7px;letter-spacing:.08em}.header-inner{gap:6px}.header-actions{gap:5px}.header-signin{padding:6px 8px;font-size:11px}.language,.mobile-menu-btn{padding:7px 8px}}
 @media(max-width:360px){.container.header-inner{width:calc(100% - 20px)}.brand-mark{width:30px;height:30px}.brand-name{font-size:16px}.brand-sub{font-size:6.5px}.header-signin{padding:6px}.header-actions{gap:4px}.language,.mobile-menu-btn{padding:6px}.header-inner{gap:5px}}
 </style>
-<link rel="stylesheet" href="scheduler-inbox.css?v=6">
+<link rel="stylesheet" href="scheduler-inbox.css?v=7">
 <link rel="stylesheet" href="site-experience.css?v=3">
 
 <style>
@@ -230,8 +230,10 @@
           <label><span data-en="Your name" data-es="Tu nombre">Your name</span><input id="ns-name" type="text" autocomplete="name" required minlength="2" maxlength="80"></label>
           <label class="ns-notes-field"><span data-en="Appointment notes (optional)" data-es="Notas de la cita (opcional)">Appointment notes (optional)</span><textarea id="ns-notes" rows="4" maxlength="500" aria-describedby="ns-notes-help ns-notes-count"></textarea></label>
           <div class="ns-notes-meta"><small id="ns-notes-help" data-en="Tell Nisha about your preferences, desired look, or special requests. Only you and Nisha can see this. Do not include payment details or passwords." data-es="Cuéntale a Nisha tus preferencias, el estilo deseado o solicitudes especiales. Solo tú y Nisha pueden verlo. No incluyas datos de pago ni contraseñas.">Tell Nisha about your preferences, desired look, or special requests. Only you and Nisha can see this. Do not include payment details or passwords.</small><small id="ns-notes-count" aria-live="polite">0 / 500</small></div>
+          <div id="ns-daily-usage" class="ns-daily-usage" role="status" aria-live="polite"></div>
           <button type="submit" class="ns-primary" id="ns-submit" disabled data-en="Review appointment request" data-es="Revisar solicitud de cita">Review appointment request</button>
           <small data-en="Your selected time is held while Nisha reviews your request. A request is not a confirmed appointment until approved." data-es="Tu hora se reserva mientras Nisha revisa tu solicitud. La cita no se confirma hasta que se apruebe.">Your selected time is held while Nisha reviews your request. A request is not a confirmed appointment until approved.</small>
+          <small class="ns-cancellation-policy" data-en="If you cancel two or more appointments in the same day, a $5 cancellation fee may apply at Nisha’s discretion." data-es="Si cancelas dos o más citas en un mismo día, se podría aplicar un cargo de $5 por cancelación, a discreción de Nisha.">If you cancel two or more appointments in the same day, a $5 cancellation fee may apply at Nisha’s discretion.</small>
         </form>
       </div>
     </div>
@@ -372,6 +374,7 @@
     <h2 id="ns-booking-dialog-title" tabindex="-1"></h2>
     <p id="ns-booking-dialog-copy"></p>
     <dl id="ns-booking-summary" class="ns-booking-summary"></dl>
+    <p id="ns-booking-dialog-policy" class="ns-booking-dialog-policy" data-en="If you cancel two or more appointments in the same day, a $5 cancellation fee may apply at Nisha’s discretion." data-es="Si cancelas dos o más citas en un mismo día, se podría aplicar un cargo de $5 por cancelación, a discreción de Nisha.">If you cancel two or more appointments in the same day, a $5 cancellation fee may apply at Nisha’s discretion.</p>
     <p id="ns-booking-dialog-status" class="ns-booking-dialog-status" role="status" aria-live="polite"></p>
     <div class="ns-booking-dialog-actions">
       <button class="ns-secondary" type="button" id="ns-booking-edit" data-en="Edit details" data-es="Editar datos">Edit details</button>
@@ -396,7 +399,7 @@ langButton.addEventListener('click',()=>setLanguage(language==='en'?'es':'en'));
 document.querySelectorAll('.photo img').forEach(img=>{const fail=()=>img.classList.add('failed');img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail()});
 </script>
 <script defer src="site-experience.js?v=2"></script>
-<script defer src="scheduler-inbox.js?v=7"></script>
+<script defer src="scheduler-inbox.js?v=8"></script>
 <script defer src="coupon-rewards.js?v=2"></script>
 <script defer src="site-refresh.js?v=1"></script>
 </body></html>
