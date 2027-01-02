@@ -60,7 +60,7 @@
 @media(max-width:420px){.brand{gap:6px}.brand-mark{width:32px;height:32px}.brand-mark i{font-size:23px}.brand-mark b{width:20px;left:6px;bottom:7px}.brand-name{font-size:18px}.brand-sub{font-size:7px;letter-spacing:.08em}.header-inner{gap:6px}.header-actions{gap:5px}.header-signin{padding:6px 8px;font-size:11px}.language,.mobile-menu-btn{padding:7px 8px}}
 @media(max-width:360px){.container.header-inner{width:calc(100% - 20px)}.brand-mark{width:30px;height:30px}.brand-name{font-size:16px}.brand-sub{font-size:6.5px}.header-signin{padding:6px}.header-actions{gap:4px}.language,.mobile-menu-btn{padding:6px}.header-inner{gap:5px}}
 </style>
-<link rel="stylesheet" href="scheduler-inbox.css?v=5">
+<link rel="stylesheet" href="scheduler-inbox.css?v=6">
 <link rel="stylesheet" href="site-experience.css?v=3">
 
 <style>
@@ -174,6 +174,7 @@
     <div id="ns-verify" hidden class="ns-verify"><p data-en="Send or resend your verification email, open the link in your inbox (including Spam), then return here and select I verified my email." data-es="Envía o reenvía el correo de verificación, abre el enlace en tu bandeja o en correo no deseado y vuelve aquí para seleccionar Ya verifiqué mi correo.">Send or resend your verification email, open the link in your inbox (including Spam), then return here and select I verified my email.</p><div class="ns-actions"><button class="ns-secondary" id="ns-send-verify" type="button" data-en="Send / resend verification email" data-es="Enviar / reenviar correo de verificación">Send / resend verification email</button><button class="ns-primary" id="ns-refresh-verify" type="button" data-en="I verified my email" data-es="Ya verifiqué mi correo">I verified my email</button></div></div>
     <div id="ns-account-nav" class="ns-account-nav" hidden aria-label="Account navigation">
       <button type="button" class="ns-secondary" id="ns-account-bookings" aria-pressed="true"><span data-en="Appointments" data-es="Citas">Appointments</span></button>
+      <button type="button" class="ns-secondary" id="ns-account-history" aria-pressed="false" aria-controls="ns-history" hidden><span data-en="History" data-es="Historial">History</span></button>
       <button type="button" class="ns-secondary" id="ns-account-inbox" aria-pressed="false"><span data-en="Inbox" data-es="Bandeja">Inbox</span><span id="ns-inbox-count" class="ns-inbox-count" hidden></span></button>
       <button type="button" class="ns-secondary ns-owner-search-shortcut" id="ns-account-search" hidden aria-controls="ns-inbox-search"><span aria-hidden="true">⌕</span><span data-en="Search inbox" data-es="Buscar mensajes">Search inbox</span></button>
     </div>
@@ -190,6 +191,10 @@
       <div id="ns-inbox-list" class="ns-inbox-list"></div>
     </section>
     <div id="ns-member" hidden>
+      <section class="ns-recent" aria-labelledby="ns-recent-title">
+        <div class="ns-history-head"><h4 id="ns-recent-title" data-en="Latest appointment" data-es="Última cita">Latest appointment</h4><button class="ns-link" type="button" id="ns-view-history" data-en="View full history" data-es="Ver historial completo">View full history</button></div>
+        <div id="ns-my-list" aria-live="polite"></div>
+      </section>
       <div class="ns-member-grid">
         <div class="ns-calendar-pane">
           <label><span data-en="Choose a service" data-es="Elige un servicio">Choose a service</span><select id="ns-service"></select></label>
@@ -205,12 +210,21 @@
           <label><span data-en="Your name" data-es="Tu nombre">Your name</span><input id="ns-name" type="text" autocomplete="name" required minlength="2" maxlength="80"></label>
           <label class="ns-notes-field"><span data-en="Appointment notes (optional)" data-es="Notas de la cita (opcional)">Appointment notes (optional)</span><textarea id="ns-notes" rows="4" maxlength="500" aria-describedby="ns-notes-help ns-notes-count"></textarea></label>
           <div class="ns-notes-meta"><small id="ns-notes-help" data-en="Tell Nisha about your preferences, desired look, or special requests. Only you and Nisha can see this. Do not include payment details or passwords." data-es="Cuéntale a Nisha tus preferencias, el estilo deseado o solicitudes especiales. Solo tú y Nisha pueden verlo. No incluyas datos de pago ni contraseñas.">Tell Nisha about your preferences, desired look, or special requests. Only you and Nisha can see this. Do not include payment details or passwords.</small><small id="ns-notes-count" aria-live="polite">0 / 500</small></div>
-          <button type="submit" class="ns-primary" id="ns-submit" disabled data-en="Send appointment request" data-es="Enviar solicitud de cita">Send appointment request</button>
+          <button type="submit" class="ns-primary" id="ns-submit" disabled data-en="Review appointment request" data-es="Revisar solicitud de cita">Review appointment request</button>
           <small data-en="Your selected time is held while Nisha reviews your request. A request is not a confirmed appointment until approved." data-es="Tu hora se reserva mientras Nisha revisa tu solicitud. La cita no se confirma hasta que se apruebe.">Your selected time is held while Nisha reviews your request. A request is not a confirmed appointment until approved.</small>
         </form>
       </div>
-      <div class="ns-list-section"><h4 data-en="My requests" data-es="Mis solicitudes">My requests</h4><div id="ns-my-list"></div></div>
     </div>
+    <section id="ns-history" class="ns-history" aria-labelledby="ns-history-title" hidden>
+      <div class="ns-history-head"><h4 id="ns-history-title" data-en="Appointment history" data-es="Historial de citas">Appointment history</h4><button type="button" id="ns-history-back" class="ns-link" data-en="Back to appointments" data-es="Volver a citas">Back to appointments</button></div>
+      <div class="ns-history-filters">
+        <label><span data-en="Appointment month" data-es="Mes de la cita">Appointment month</span><select id="ns-history-month"><option value="" data-en="All months" data-es="Todos los meses">All months</option></select></label>
+        <label><span data-en="Service" data-es="Servicio">Service</span><select id="ns-history-service"><option value="" data-en="All services" data-es="Todos los servicios">All services</option></select></label>
+        <button class="ns-secondary" type="button" id="ns-history-clear" data-en="Clear filters" data-es="Borrar filtros">Clear filters</button>
+      </div>
+      <p id="ns-history-count" role="status" aria-live="polite"></p>
+      <div id="ns-history-list" class="ns-history-list"></div>
+    </section>
     <div id="ns-owner" hidden>
   <div class="ns-owner-head"><div><h4 data-en="Owner control center" data-es="Panel de administración">Owner control center</h4><small data-en="Manage bookings and members in your private dashboard." data-es="Gestiona citas y miembros en tu panel privado.">Manage bookings and members in your private dashboard.</small></div><span class="ns-tag ns-owner-tag" data-en="Private" data-es="Privado">Private</span></div>
   <div class="ns-owner-tabs" aria-label="Owner controls"><button type="button" id="ns-tab-calendar" class="ns-secondary" aria-pressed="true" data-en="Calendar" data-es="Calendario">Calendar</button><button type="button" id="ns-tab-members" class="ns-secondary" aria-pressed="false" data-en="Members" data-es="Miembros">Members</button></div>
@@ -332,7 +346,20 @@
   <button type="button" class="ns-primary" id="ns-verify-popup-done" disabled data-en="Got it" data-es="Entendido">Got it</button>
  </div>
 </dialog>
-
+<dialog class="ns-booking-dialog" id="ns-booking-dialog" aria-labelledby="ns-booking-dialog-title" aria-describedby="ns-booking-dialog-copy">
+  <div class="ns-booking-dialog-inner">
+    <span id="ns-booking-dialog-art" class="ns-booking-dialog-art" aria-hidden="true">✓</span>
+    <h2 id="ns-booking-dialog-title" tabindex="-1"></h2>
+    <p id="ns-booking-dialog-copy"></p>
+    <dl id="ns-booking-summary" class="ns-booking-summary"></dl>
+    <p id="ns-booking-dialog-status" class="ns-booking-dialog-status" role="status" aria-live="polite"></p>
+    <div class="ns-booking-dialog-actions">
+      <button class="ns-secondary" type="button" id="ns-booking-edit" data-en="Edit details" data-es="Editar datos">Edit details</button>
+      <button class="ns-primary" type="button" id="ns-booking-confirm" data-en="Submit request" data-es="Enviar solicitud">Submit request</button>
+      <button class="ns-primary" type="button" id="ns-booking-done" hidden data-en="Done" data-es="Listo">Done</button>
+    </div>
+  </div>
+</dialog>
 
 </main>
 <footer><div class="container"><div class="footer-main"><div><a class="brand" href="#home" aria-label="Nisha's Threading"><span class="brand-mark" aria-hidden="true"><i>N</i><b></b></span><span class="brand-name">Nisha's Threading</span></a><p data-en="Threading, beauty and a moment to yourself." data-es="Depilación con hilo, belleza y un momento para ti.">Threading, beauty and a moment to yourself.</p></div><nav class="footer-links" aria-label="Footer navigation"><a href="#home"><span data-en="Home" data-es="Inicio">Home</span></a><a href="#service-menu"><span data-en="Services &amp; prices" data-es="Servicios y precios">Services &amp; prices</span></a><a href="#about"><span data-en="Our approach" data-es="Nosotros">Our approach</span></a><a href="#contact"><span data-en="Appointments" data-es="Citas">Appointments</span></a><a href="#golden-thread" data-en="Logo puzzle" data-es="Rompecabezas">Logo puzzle</a></nav></div><div class="footer-bottom">© <span id="year"></span> Nisha's Threading. <span data-en="All rights reserved." data-es="Todos los derechos reservados.">All rights reserved.</span> <span data-en="Service imagery is illustrative." data-es="Las imágenes de los servicios son ilustrativas.">Service imagery is illustrative.</span></div></div><div class="container nt-site-version"><span data-en="Website version" data-es="Versión del sitio">Website version</span>: <span id="nt-site-version">dev</span></div></footer>
@@ -349,7 +376,7 @@ langButton.addEventListener('click',()=>setLanguage(language==='en'?'es':'en'));
 document.querySelectorAll('.photo img').forEach(img=>{const fail=()=>img.classList.add('failed');img.addEventListener('error',fail);if(img.complete&&!img.naturalWidth)fail()});
 </script>
 <script defer src="site-experience.js?v=2"></script>
-<script defer src="scheduler-inbox.js?v=5"></script>
+<script defer src="scheduler-inbox.js?v=6"></script>
 <script defer src="coupon-rewards.js?v=2"></script>
 <script defer src="site-refresh.js?v=1"></script>
 </body></html>
